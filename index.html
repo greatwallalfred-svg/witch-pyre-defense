@@ -1,0 +1,3078 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>聖火守村：焚魔之夜 DX | 復古像素動作防守</title>
+    <meta name="description" content="復古像素風動作防守小遊戲！揀選職業、切換火焰武器、建造火盆炮塔與油桶陷阱，抵禦女巫軍團與紅月 Boss，守護村莊中央聖火！" />
+  <meta property="og:title" content="🔥 聖火守村：焚魔之夜 DX | 復古像素動作防守" />
+  <meta property="og:description" content="免費即開即玩！支援電腦鍵盤滑鼠同手機觸控，多武器切換、塔防建築、8-bit 背景音樂同永久升級商店。" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0c0912;
+      --card: #17111f;
+      --secondary: #241b30;
+      --border: #332642;
+      --foreground: #f6eedf;
+      --muted-foreground: #a899b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+    }
+
+    .pixel-canvas {
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      touch-action: none;
+    }
+
+    .crt-overlay {
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.2) 0px,
+        rgba(0, 0, 0, 0.2) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+    }
+
+    .pixel-shadow {
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    .pixel-btn {
+      transition: transform 80ms ease, filter 120ms ease, border-color 120ms ease;
+    }
+
+    .pixel-btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .weapon-active {
+      border-color: #f59e0b !important;
+      background-color: rgba(245, 158, 11, 0.18) !important;
+      box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.5);
+    }
+
+    .class-active {
+      border-color: #f59e0b !important;
+      background-color: rgba(245, 158, 11, 0.2) !important;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col">
+  <div class="w-full max-w-5xl mx-auto px-3 py-2.5 sm:px-5 sm:py-3.5 flex flex-col gap-2.5 flex-1">
+    <!-- Top Header & Toggles -->
+    <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-md bg-amber-600/20 border border-amber-500/40 flex items-center justify-center text-base shrink-0" aria-hidden="true">🔥</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-bold tracking-wide truncate">聖火守村：焚魔之夜 DX</h1>
+            <span id="weatherPill" class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[11px] font-medium text-[var(--muted-foreground)] shrink-0">🌙 靜謐月夜</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">多武器 · 塔防建築 · 動態天氣 · 8-bit BGM · 職業與永久商店</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button id="btnAutoFire" type="button" class="pixel-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-medium">
+          自動：<span id="autoFireLabel" class="font-bold text-amber-500">開</span>
+        </button>
+        <button id="btnBgm" type="button" class="pixel-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-medium">
+          音樂：<span id="bgmLabel" class="font-bold text-amber-500">開</span>
+        </button>
+        <button id="btnSound" type="button" class="pixel-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-medium">
+          音效：<span id="soundLabel" class="font-bold">開</span>
+        </button>
+        <button id="btnCrt" type="button" class="pixel-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-medium">
+          CRT：<span id="crtLabel" class="font-bold">開</span>
+        </button>
+        <button id="btnPause" type="button" class="pixel-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-medium">
+          暫停
+        </button>
+      </div>
+    </header>
+
+    <!-- HUD Strip -->
+    <section class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+      <div class="rounded-md bg-[var(--card)] border border-[var(--border)] px-2.5 py-1.5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-[var(--muted-foreground)]">
+          <span>聖火耐久</span>
+          <span id="pyrePct" class="font-mono font-bold text-amber-500 tabular-nums">100%</span>
+        </div>
+        <div class="mt-1 h-2 rounded-sm bg-black/30 overflow-hidden">
+          <div id="pyreBar" class="h-full bg-gradient-to-r from-red-600 via-orange-500 to-amber-300 transition-all duration-150" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <div class="rounded-md bg-[var(--card)] border border-[var(--border)] px-2.5 py-1.5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-[var(--muted-foreground)]">
+          <span>生命</span>
+          <span id="hpText" class="font-mono font-bold text-rose-500 tabular-nums">5 / 5</span>
+        </div>
+        <div id="hpHearts" class="mt-0.5 text-xs leading-none tracking-tight overflow-hidden whitespace-nowrap">❤️❤️❤️❤️❤️</div>
+      </div>
+
+      <div class="rounded-md bg-[var(--card)] border border-[var(--border)] px-2.5 py-1.5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-[var(--muted-foreground)]">
+          <span>烈焰爆發</span>
+          <span id="novaPct" class="font-mono font-bold text-orange-400 tabular-nums">100%</span>
+        </div>
+        <div class="mt-1 h-2 rounded-sm bg-black/30 overflow-hidden">
+          <div id="novaBar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-150" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <div class="rounded-md bg-[var(--card)] border border-[var(--border)] px-2.5 py-1.5 flex flex-col justify-between">
+        <span class="text-[var(--muted-foreground)]">波數 / 剩餘魔物</span>
+        <div class="mt-0.5 flex items-baseline gap-2">
+          <span id="waveText" class="font-mono text-sm font-bold tabular-nums">第 1 波</span>
+          <span id="remainText" class="font-mono text-xs text-[var(--muted-foreground)] tabular-nums">剩餘 0</span>
+        </div>
+      </div>
+
+      <div class="col-span-2 sm:col-span-1 rounded-md bg-[var(--card)] border border-[var(--border)] px-2.5 py-1.5 flex sm:flex-col justify-between items-center sm:items-stretch">
+        <div class="flex items-center justify-between gap-2 text-[var(--muted-foreground)]">
+          <span>軍費金幣</span>
+          <span id="runGoldText" class="font-mono font-bold text-yellow-400 tabular-nums">🪙 0</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-2 mt-0.5">
+          <span id="scoreText" class="font-mono text-sm font-bold tabular-nums">0</span>
+          <span id="bestText" class="font-mono text-[11px] text-[var(--muted-foreground)] tabular-nums">最高 0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 3:2 Game Viewport -->
+    <main class="relative w-full rounded-lg overflow-hidden border border-[var(--border)] bg-[#0f0c14] shadow-lg select-none" style="aspect-ratio: 3 / 2;">
+      <canvas id="gameCanvas" width="480" height="320" class="pixel-canvas block w-full h-full cursor-crosshair"></canvas>
+      <div id="crtLayer" class="crt-overlay absolute inset-0"></div>
+
+      <!-- Boss HP Overlay -->
+      <div id="bossHud" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 w-[74%] max-w-md pointer-events-none z-10">
+        <div class="bg-[#160b18]/92 border border-rose-500/70 rounded px-2.5 py-1.5 shadow-lg">
+          <div class="flex items-center justify-between text-xs font-bold text-rose-200 mb-1">
+            <span id="bossName">紅月大女巫</span>
+            <span id="bossHpNum" class="font-mono tabular-nums"></span>
+          </div>
+          <div class="h-2 bg-black/60 rounded-sm overflow-hidden">
+            <div id="bossHpBar" class="h-full bg-gradient-to-r from-rose-700 via-red-500 to-amber-400 transition-all duration-100" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wave / Weather Banner Toast -->
+      <div id="waveBanner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 pointer-events-none z-10">
+        <div class="bg-[#181018]/92 border border-amber-400/70 text-amber-100 px-3.5 py-1.5 rounded text-xs sm:text-sm font-bold tracking-wider shadow-lg whitespace-nowrap">
+          <span id="waveBannerText">第 1 波：夜幕降臨</span>
+        </div>
+      </div>
+
+      <!-- Title / Class Select / Permanent Shop Overlay -->
+      <div id="startOverlay" class="absolute inset-0 z-20 bg-[#0d0a13]/92 flex flex-col p-3 sm:p-4 text-amber-50 overflow-y-auto">
+        <div class="max-w-2xl w-full mx-auto my-auto flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/25 pb-2">
+            <div>
+              <h2 class="text-lg sm:text-2xl font-extrabold tracking-wide text-amber-200">聖火守村：焚魔之夜 DX</h2>
+              <p class="text-[11px] sm:text-xs text-amber-100/70">揀選職業、強化聖火工坊，準備迎戰紅月女巫軍團！</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <div class="px-2.5 py-1 rounded bg-black/45 border border-yellow-500/40 font-mono font-bold text-yellow-300">
+                金庫：🪙 <span id="bankGoldDisplay">0</span>
+              </div>
+              <div class="flex rounded overflow-hidden border border-amber-500/40">
+                <button id="tabPlay" type="button" class="px-2.5 py-1 bg-amber-500 text-slate-950 font-bold">出戰準備</button>
+                <button id="tabShop" type="button" class="px-2.5 py-1 bg-black/40 text-amber-200 hover:bg-black/60 font-bold">永久商店</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 1: Class Select & Launch -->
+          <div id="panelPlay" class="flex flex-col gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="classGrid"></div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] bg-black/35 border border-amber-500/20 rounded p-2 text-amber-100/80">
+              <div><strong class="text-amber-300">移動：</strong>WASD / 方向鍵 / 觸控</div>
+              <div><strong class="text-amber-300">切武器：</strong>數字 1 / 2 / 3</div>
+              <div><strong class="text-amber-300">起建築：</strong>Q 炮塔 · E 油桶</div>
+              <div><strong class="text-amber-300">大招：</strong>空白鍵 / 右鍵</div>
+            </div>
+
+            <div class="flex items-center justify-center pt-0.5">
+              <button id="btnStart" type="button" class="pixel-btn pixel-shadow px-7 py-2 rounded-md bg-gradient-to-b from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm sm:text-base tracking-wide">
+                🔥 點燃聖火，立即出戰
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB 2: Permanent Meta Shop -->
+          <div id="panelShop" class="hidden flex flex-col gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="shopGrid"></div>
+            <div class="flex items-center justify-between text-[11px] text-amber-100/65 pt-1">
+              <span>每場戰鬥執到嘅金幣都會永久存入金庫，強化所有職業！</span>
+              <button id="btnShopBack" type="button" class="px-3 py-1 rounded bg-amber-500 text-slate-950 font-bold">返回出戰</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wave Upgrade Modal Overlay -->
+      <div id="upgradeOverlay" class="hidden absolute inset-0 z-20 bg-[#0d0a12]/88 flex flex-col items-center justify-center p-3 sm:p-5 text-amber-50 overflow-y-auto">
+        <div class="max-w-xl w-full space-y-2.5">
+          <div class="text-center">
+            <div class="text-xs font-mono text-amber-400 tracking-widest">WAVE CLEARED</div>
+            <h2 id="upgradeTitle" class="text-lg sm:text-xl font-extrabold text-amber-100 mt-0.5">聖火祝福：揀一個火焰強化</h2>
+          </div>
+          <div id="upgradeGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pauseOverlay" class="hidden absolute inset-0 z-20 bg-[#0d0a12]/84 flex flex-col items-center justify-center p-4 text-center text-amber-50">
+        <div class="space-y-3">
+          <h2 class="text-2xl font-extrabold text-amber-200 tracking-wider">遊戲暫停</h2>
+          <p class="text-xs text-amber-100/75">按 P / Esc 繼續，或者返回主畫面去永久商店升級</p>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button id="btnResume" type="button" class="pixel-btn pixel-shadow px-5 py-2 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
+              繼續戰鬥
+            </button>
+            <button id="btnReturnMenuPause" type="button" class="pixel-btn px-4 py-2 rounded border border-amber-400/40 bg-black/40 hover:bg-black/60 text-amber-100 font-bold text-sm">
+              返回主頁／商店
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="gameOverOverlay" class="hidden absolute inset-0 z-20 bg-[#12070d]/92 flex flex-col items-center justify-center p-4 text-center text-amber-50">
+        <div class="max-w-md w-full space-y-3">
+          <div class="text-xs font-mono text-rose-400 tracking-widest">THE PYRE HAS FALLEN</div>
+          <h2 id="gameOverReason" class="text-xl sm:text-2xl font-extrabold text-rose-300">聖火熄滅了！</h2>
+          <div class="grid grid-cols-4 gap-1.5 bg-black/40 border border-rose-500/30 rounded-md p-2.5 text-xs">
+            <div>
+              <div class="text-amber-100/60">最終分數</div>
+              <div id="finalScore" class="font-mono text-sm font-bold text-amber-300 mt-0.5 tabular-nums">0</div>
+            </div>
+            <div>
+              <div class="text-amber-100/60">守住波數</div>
+              <div id="finalWave" class="font-mono text-sm font-bold text-amber-200 mt-0.5 tabular-nums">1</div>
+            </div>
+            <div>
+              <div class="text-amber-100/60">焚毀魔物</div>
+              <div id="finalKills" class="font-mono text-sm font-bold text-orange-300 mt-0.5 tabular-nums">0</div>
+            </div>
+            <div>
+              <div class="text-amber-100/60">入庫金幣</div>
+              <div id="finalGold" class="font-mono text-sm font-bold text-yellow-300 mt-0.5 tabular-nums">+0</div>
+            </div>
+          </div>
+          <div id="newBestBadge" class="hidden text-xs font-bold text-yellow-300">🏆 刷新個人最高紀錄！</div>
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <button id="btnRestart" type="button" class="pixel-btn pixel-shadow px-5 py-2 rounded-md bg-gradient-to-b from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm">
+              🔥 立即重玩
+            </button>
+            <button id="btnGoShop" type="button" class="pixel-btn px-4 py-2 rounded-md border border-yellow-400/50 bg-yellow-500/15 hover:bg-yellow-500/25 text-yellow-200 font-bold text-sm">
+              🪙 去永久商店強化
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Tactical Action Bar: Weapons + Build Structures + Nova -->
+    <section class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <!-- Weapon Switcher -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnWep0" type="button" class="pixel-btn weapon-active px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] font-bold">
+          [1] 🔥 聖火把
+        </button>
+        <button id="btnWep1" type="button" class="pixel-btn px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] font-bold">
+          [2] 🐉 火焰噴射
+        </button>
+        <button id="btnWep2" type="button" class="pixel-btn px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] font-bold">
+          [3] 🧱 焚魔火牆
+        </button>
+      </div>
+
+      <!-- Defense Building & Nova -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnBuildTurret" type="button" class="pixel-btn px-2.5 py-1.5 rounded border border-amber-500/40 bg-[var(--card)] hover:bg-[var(--secondary)] disabled:opacity-40 font-bold">
+          [Q] 🗼 火盆炮塔 <span id="turretCostLabel" class="font-mono text-yellow-400">🪙40</span>
+        </button>
+        <button id="btnBuildBarrel" type="button" class="pixel-btn px-2.5 py-1.5 rounded border border-orange-500/40 bg-[var(--card)] hover:bg-[var(--secondary)] disabled:opacity-40 font-bold">
+          [E] 🛢️ 燃燒油桶 <span id="barrelCostLabel" class="font-mono text-yellow-400">🪙25</span>
+        </button>
+        <button id="btnNova" type="button" class="pixel-btn px-3 py-1.5 rounded bg-orange-600 hover:bg-orange-500 disabled:opacity-40 text-white font-bold">
+          💥 烈焰爆發 [空白]
+        </button>
+      </div>
+    </section>
+
+    <!-- Active Wave Upgrades Strip -->
+    <footer class="flex flex-wrap items-center justify-between gap-2 text-xs pt-0.5">
+      <div id="activeUpgrades" class="flex flex-wrap items-center gap-1.5 text-[var(--muted-foreground)]">
+        <span>提示：火牆適合封路、火焰噴射克制蝙蝠同骷髏群；油桶被火焰擊中即刻大爆炸！</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================
+      // 1. CANVAS & DOM REFERENCES
+      // =========================================================
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      const W = 480;
+      const H = 320;
+      const PYRE_X = W / 2;
+      const PYRE_Y = H / 2 + 8;
+
+      const el = {
+        weatherPill: document.getElementById('weatherPill'),
+        pyrePct: document.getElementById('pyrePct'),
+        pyreBar: document.getElementById('pyreBar'),
+        hpText: document.getElementById('hpText'),
+        hpHearts: document.getElementById('hpHearts'),
+        novaPct: document.getElementById('novaPct'),
+        novaBar: document.getElementById('novaBar'),
+        waveText: document.getElementById('waveText'),
+        remainText: document.getElementById('remainText'),
+        runGoldText: document.getElementById('runGoldText'),
+        scoreText: document.getElementById('scoreText'),
+        bestText: document.getElementById('bestText'),
+        bossHud: document.getElementById('bossHud'),
+        bossName: document.getElementById('bossName'),
+        bossHpNum: document.getElementById('bossHpNum'),
+        bossHpBar: document.getElementById('bossHpBar'),
+        waveBanner: document.getElementById('waveBanner'),
+        waveBannerText: document.getElementById('waveBannerText'),
+        startOverlay: document.getElementById('startOverlay'),
+        bankGoldDisplay: document.getElementById('bankGoldDisplay'),
+        tabPlay: document.getElementById('tabPlay'),
+        tabShop: document.getElementById('tabShop'),
+        panelPlay: document.getElementById('panelPlay'),
+        panelShop: document.getElementById('panelShop'),
+        classGrid: document.getElementById('classGrid'),
+        shopGrid: document.getElementById('shopGrid'),
+        btnShopBack: document.getElementById('btnShopBack'),
+        upgradeOverlay: document.getElementById('upgradeOverlay'),
+        upgradeTitle: document.getElementById('upgradeTitle'),
+        upgradeGrid: document.getElementById('upgradeGrid'),
+        pauseOverlay: document.getElementById('pauseOverlay'),
+        gameOverOverlay: document.getElementById('gameOverOverlay'),
+        gameOverReason: document.getElementById('gameOverReason'),
+        finalScore: document.getElementById('finalScore'),
+        finalWave: document.getElementById('finalWave'),
+        finalKills: document.getElementById('finalKills'),
+        finalGold: document.getElementById('finalGold'),
+        newBestBadge: document.getElementById('newBestBadge'),
+        activeUpgrades: document.getElementById('activeUpgrades'),
+        btnStart: document.getElementById('btnStart'),
+        btnResume: document.getElementById('btnResume'),
+        btnReturnMenuPause: document.getElementById('btnReturnMenuPause'),
+        btnRestart: document.getElementById('btnRestart'),
+        btnGoShop: document.getElementById('btnGoShop'),
+        btnAutoFire: document.getElementById('btnAutoFire'),
+        autoFireLabel: document.getElementById('autoFireLabel'),
+        btnBgm: document.getElementById('btnBgm'),
+        bgmLabel: document.getElementById('bgmLabel'),
+        btnSound: document.getElementById('btnSound'),
+        soundLabel: document.getElementById('soundLabel'),
+        btnCrt: document.getElementById('btnCrt'),
+        crtLabel: document.getElementById('crtLabel'),
+        crtLayer: document.getElementById('crtLayer'),
+        btnPause: document.getElementById('btnPause'),
+        btnNova: document.getElementById('btnNova'),
+        btnWep0: document.getElementById('btnWep0'),
+        btnWep1: document.getElementById('btnWep1'),
+        btnWep2: document.getElementById('btnWep2'),
+        btnBuildTurret: document.getElementById('btnBuildTurret'),
+        btnBuildBarrel: document.getElementById('btnBuildBarrel'),
+        turretCostLabel: document.getElementById('turretCostLabel'),
+        barrelCostLabel: document.getElementById('barrelCostLabel')
+      };
+
+      // =========================================================
+      // 2. PERSISTENT SAVE DATA (GOLD, HIGH SCORE, META SHOP)
+      // =========================================================
+      const SAVE_KEY = 'pyre_watch_dx_save_v2';
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              bestScore: Number(parsed.bestScore || 0),
+              bankGold: Number(parsed.bankGold || 0),
+              selectedClass: parsed.selectedClass || 'hunter',
+              shop: Object.assign({ dmg: 0, pyreHp: 0, hp: 0, greed: 0, startGold: 0 }, parsed.shop || {})
+            };
+          }
+        } catch (_) {}
+        return {
+          bestScore: Number(localStorage.getItem('pyre_watch_best_v1') || 0),
+          bankGold: 0,
+          selectedClass: 'hunter',
+          shop: { dmg: 0, pyreHp: 0, hp: 0, greed: 0, startGold: 0 }
+        };
+      }
+
+      const save = loadSave();
+      function persistSave() {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+        } catch (_) {}
+        el.bestText.textContent = `最高 ${save.bestScore}`;
+        el.bankGoldDisplay.textContent = save.bankGold;
+      }
+
+      // =========================================================
+      // 3. CLASSES & PERMANENT META-SHOP DEFINITIONS
+      // =========================================================
+      const CLASSES = [
+        {
+          id: 'hunter',
+          name: '火炬獵人',
+          tag: '均衡連射',
+          icon: '🏹',
+          sprite: 'hunter',
+          desc: '攻速 +15%、移動快捷、連擊分數額外 +25%。',
+          stats: { hp: 5, speed: 96, fireRateMult: 0.85, burnMult: 1.0, novaMult: 1.0, buildDiscount: 1.0, startOrbs: 0, comboBonus: 0.25 }
+        },
+        {
+          id: 'mage',
+          name: '聖火法師',
+          tag: '烈焰大師',
+          icon: '🔮',
+          sprite: 'mage',
+          desc: '灼燒傷害 +35%、大招充能 +30%，開局自帶 1 團聖火環繞。',
+          stats: { hp: 4, speed: 90, fireRateMult: 1.0, burnMult: 1.35, novaMult: 1.3, buildDiscount: 1.0, startOrbs: 1, comboBonus: 0 }
+        },
+        {
+          id: 'smith',
+          name: '鐵匠騎士',
+          tag: '重甲工匠',
+          icon: '🛡️',
+          sprite: 'smith',
+          desc: '初始生命 7 格、建造炮塔同油桶減價 30%，開局多送 25 金幣。',
+          stats: { hp: 7, speed: 84, fireRateMult: 1.02, burnMult: 1.05, novaMult: 1.0, buildDiscount: 0.7, startOrbs: 0, startBonusGold: 25, comboBonus: 0 }
+        }
+      ];
+
+      const META_SHOP = [
+        { id: 'dmg', icon: '⚔️', name: '淬火秘術', desc: '全武器基礎火焰傷害 +12%', max: 5, baseCost: 45, stepCost: 35 },
+        { id: 'pyreHp', icon: '🔥', name: '不滅柴薪', desc: '中央聖火耐久上限 +25', max: 5, baseCost: 40, stepCost: 30 },
+        { id: 'hp', icon: '❤️', name: '聖油護體', desc: '開局角色最大生命 +1 格', max: 3, baseCost: 70, stepCost: 65 },
+        { id: 'greed', icon: '🪙', name: '獵魔懸賞', desc: '擊殺與執幣金幣收益 +20%', max: 5, baseCost: 50, stepCost: 40 },
+        { id: 'startGold', icon: '🏰', name: '工匠軍費', desc: '開局自帶 +30 軍費金幣（即刻起塔）', max: 4, baseCost: 45, stepCost: 40 }
+      ];
+
+      function getShopCost(item) {
+        const lv = save.shop[item.id] || 0;
+        return item.baseCost + lv * item.stepCost;
+      }
+
+      // =========================================================
+      // 4. RETRO 8-BIT WEB AUDIO SYNTHESIZER + CHIPTUNE BGM
+      // =========================================================
+      let audioCtx = null;
+      let soundEnabled = true;
+      let bgmEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled && !bgmEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, endFreq, duration, type = 'square', vol = 0.08, delay = 0, isBgm = false) {
+        if (isBgm && !bgmEnabled) return;
+        if (!isBgm && !soundEnabled) return;
+        const ac = ensureAudio();
+        if (!ac) return;
+        const t0 = ac.currentTime + delay;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+        if (endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + duration);
+        }
+        gain.gain.setValueAtTime(vol, t0);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t0 + duration);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(t0);
+        osc.stop(t0 + duration + 0.015);
+      }
+
+      function playNoise(duration, vol = 0.08, highpass = 500, isBgm = false) {
+        if (isBgm && !bgmEnabled) return;
+        if (!isBgm && !soundEnabled) return;
+        const ac = ensureAudio();
+        if (!ac) return;
+        const bufferSize = Math.max(64, Math.floor(ac.sampleRate * duration));
+        const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+        }
+        const src = ac.createBufferSource();
+        src.buffer = buffer;
+        const filter = ac.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = highpass;
+        const gain = ac.createGain();
+        gain.gain.setValueAtTime(vol, ac.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + duration);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ac.destination);
+        src.start();
+      }
+
+      const SFX = {
+        shoot() {
+          playTone(430, 175, 0.075, 'triangle', 0.06);
+          playNoise(0.05, 0.04, 1200);
+        },
+        flame() {
+          playNoise(0.07, 0.045, 780);
+        },
+        wall() {
+          playTone(260, 120, 0.14, 'sawtooth', 0.07);
+          playNoise(0.14, 0.07, 650);
+        },
+        build() {
+          playTone(330, 440, 0.07, 'square', 0.07, 0);
+          playTone(440, 660, 0.1, 'square', 0.07, 0.06);
+        },
+        barrelBoom() {
+          playNoise(0.32, 0.15, 380);
+          playTone(140, 42, 0.3, 'sawtooth', 0.12);
+        },
+        lightning() {
+          playNoise(0.35, 0.14, 1400);
+          playTone(880, 90, 0.25, 'sawtooth', 0.08);
+        },
+        hit() {
+          playTone(240, 115, 0.06, 'square', 0.045);
+        },
+        burnKill() {
+          playNoise(0.12, 0.07, 900);
+          playTone(340, 660, 0.09, 'square', 0.05);
+        },
+        pickup() {
+          playTone(587, 784, 0.06, 'square', 0.05);
+          playTone(880, 1175, 0.08, 'square', 0.05, 0.05);
+        },
+        hurt() {
+          playTone(180, 65, 0.19, 'sawtooth', 0.1);
+          playNoise(0.15, 0.07, 420);
+        },
+        nova() {
+          playNoise(0.4, 0.15, 520);
+          playTone(180, 55, 0.38, 'sawtooth', 0.11);
+          playTone(440, 880, 0.2, 'triangle', 0.06, 0.05);
+        },
+        waveClear() {
+          [392, 494, 587, 784].forEach((n, i) => playTone(n, n, 0.11, 'square', 0.065, i * 0.085));
+        },
+        bossWarn() {
+          playTone(220, 175, 0.24, 'sawtooth', 0.085, 0);
+          playTone(220, 155, 0.28, 'sawtooth', 0.085, 0.26);
+        },
+        upgrade() {
+          [440, 554, 659, 880].forEach((n, i) => playTone(n, n, 0.08, 'square', 0.06, i * 0.06));
+        },
+        gameOver() {
+          [330, 294, 247, 196].forEach((n, i) => playTone(n, n * 0.96, 0.22, 'sawtooth', 0.075, i * 0.18));
+        }
+      };
+
+      // Chiptune Gothic 8-bit BGM Sequencer (Normal vs Boss)
+      // D Harmonic Minor (D4=293.7, E4=329.6, F4=349.2, G4=392, A4=440, Bb4=466.2, C#5=554.4, D5=587.3)
+      const BGM_NORMAL_LEAD = [
+        293.7, 0, 349.2, 440, 587.3, 0, 554.4, 440,
+        466.2, 0, 440, 392, 349.2, 329.6, 293.7, 0,
+        293.7, 349.2, 440, 0, 587.3, 659.3, 587.3, 554.4,
+        440, 0, 392, 349.2, 329.6, 0, 277.2, 0
+      ];
+      const BGM_NORMAL_BASS = [
+        146.8, 146.8, 220, 146.8, 146.8, 146.8, 220, 146.8,
+        116.5, 116.5, 174.6, 116.5, 110, 110, 164.8, 110,
+        146.8, 146.8, 220, 146.8, 174.6, 174.6, 220, 174.6,
+        130.8, 130.8, 196, 130.8, 110, 110, 138.6, 110
+      ];
+      const BGM_BOSS_LEAD = [
+        587.3, 554.4, 587.3, 440, 466.2, 440, 392, 349.2,
+        587.3, 659.3, 698.5, 587.3, 554.4, 440, 554.4, 0,
+        698.5, 659.3, 587.3, 554.4, 587.3, 466.2, 440, 392,
+        440, 466.2, 554.4, 587.3, 659.3, 554.4, 440, 0
+      ];
+      const BGM_BOSS_BASS = [
+        146.8, 293.7, 146.8, 293.7, 116.5, 233.1, 116.5, 233.1,
+        130.8, 261.6, 130.8, 261.6, 110, 220, 138.6, 220,
+        146.8, 293.7, 146.8, 293.7, 174.6, 349.2, 174.6, 349.2,
+        110, 220, 138.6, 277.2, 110, 220, 146.8, 110
+      ];
+
+      let bgmStep = 0;
+      let bgmAccum = 0;
+
+      function tickBgm(dt, bossActive) {
+        if (!bgmEnabled || gameState !== 'playing') return;
+        const stepDur = bossActive ? 0.115 : 0.155;
+        bgmAccum += dt;
+        if (bgmAccum < stepDur) return;
+        bgmAccum -= stepDur;
+
+        const leadArr = bossActive ? BGM_BOSS_LEAD : BGM_NORMAL_LEAD;
+        const bassArr = bossActive ? BGM_BOSS_BASS : BGM_NORMAL_BASS;
+        const idx = bgmStep % leadArr.length;
+
+        const lead = leadArr[idx];
+        const bass = bassArr[idx];
+
+        if (lead > 0) {
+          playTone(lead, lead, stepDur * 0.85, 'square', bossActive ? 0.032 : 0.025, 0, true);
+        }
+        if (bass > 0) {
+          playTone(bass, bass, stepDur * 0.9, 'triangle', bossActive ? 0.045 : 0.038, 0, true);
+        }
+        // Subtle retro percussion pulse
+        if (idx % 4 === 0) {
+          playTone(95, 42, 0.055, 'triangle', 0.04, 0, true);
+        } else if (idx % 4 === 2) {
+          playNoise(0.035, 0.022, 2600, true);
+        }
+        bgmStep++;
+      }
+
+      // =========================================================
+      // 5. PIXEL ART SPRITE ENGINE
+      // =========================================================
+      const PAL = {
+        '.': null,
+        'k': '#120d16',
+        'w': '#f8f5ec',
+        's': '#f2c79d',
+        'd': '#c78c62',
+        'b': '#6e4228',
+        'B': '#3d2218',
+        'r': '#d93829',
+        'R': '#8f1d1d',
+        'o': '#f57d22',
+        'y': '#ffd54a',
+        'Y': '#fff4a8',
+        'g': '#61d94c',
+        'G': '#2b7a38',
+        'p': '#7c45a8',
+        'P': '#442063',
+        'c': '#292233',
+        'C': '#463b57',
+        't': '#8e99a8',
+        'T': '#515c6b',
+        'm': '#e03e6b',
+        'a': '#5cd6e8',
+        'A': '#2a6f8f',
+        'e': '#d8dce3'
+      };
+
+      function buildSprite(grid, customPal = PAL, whiteFlash = false) {
+        const h = grid.length;
+        const w = grid[0].length;
+        const off = document.createElement('canvas');
+        off.width = w;
+        off.height = h;
+        const octx = off.getContext('2d');
+        for (let y = 0; y < h; y++) {
+          const row = grid[y];
+          for (let x = 0; x < w; x++) {
+            const col = customPal[row[x]];
+            if (!col) continue;
+            octx.fillStyle = whiteFlash ? '#fff9e6' : col;
+            octx.fillRect(x, y, 1, 1);
+          }
+        }
+        return off;
+      }
+
+      const SPRITE_GRIDS = {
+        // Class 1: Torch Hunter
+        hunter0: [
+          '....kkkk....',
+          '...kBBBBk...',
+          '..kBByyBBk..',
+          'kkBBBBBBBBkk',
+          '...kssssk...',
+          '...kskksk...',
+          '..kRRRRRRk..',
+          '.kRrrrrrrRk.',
+          '.kRrrbbRrRk.',
+          '..kBBBBBBk..',
+          '..kBk..kBk..',
+          '..kk....kk..'
+        ],
+        hunter1: [
+          '....kkkk....',
+          '...kBBBBk...',
+          '..kBByyBBk..',
+          'kkBBBBBBBBkk',
+          '...kssssk...',
+          '...kskksk...',
+          '..kRRRRRRk..',
+          '.kRrrrrrrRk.',
+          '.kRrrbbRrRk.',
+          '..kBBBBBBk..',
+          '...kBk.kBk..',
+          '...kk...kk..'
+        ],
+        // Class 2: Pyre Mage
+        mage0: [
+          '....kkkk....',
+          '...kppppk...',
+          '..kppyyppk..',
+          '.kkppppppkk.',
+          '...kssssk...',
+          '...kskksk...',
+          '..kooooook..',
+          '.kooyyyyook.',
+          '.kppooooPPk.',
+          '..kPPooPPk..',
+          '..kPk..kPk..',
+          '..kk....kk..'
+        ],
+        mage1: [
+          '....kkkk....',
+          '...kppppk...',
+          '..kppyyppk..',
+          '.kkppppppkk.',
+          '...kssssk...',
+          '...kskksk...',
+          '..kooooook..',
+          '.kooyyyyook.',
+          '.kppooooPPk.',
+          '..kPPooPPk..',
+          '...kPk.kPk..',
+          '...kk...kk..'
+        ],
+        // Class 3: Forge Knight
+        smith0: [
+          '....kkkk....',
+          '...kttttk...',
+          '..ktTTTTtk..',
+          '..ktkYYktk..',
+          '..kttttttk..',
+          '.kTTttttTTk.',
+          '.kTtoyyotTk.',
+          '.kTTbbbbTTk.',
+          '..kTTTTTTk..',
+          '..kBB..BBk..',
+          '..kBk..kBk..',
+          '..kk....kk..'
+        ],
+        smith1: [
+          '....kkkk....',
+          '...kttttk...',
+          '..ktTTTTtk..',
+          '..ktkYYktk..',
+          '..kttttttk..',
+          '.kTTttttTTk.',
+          '.kTtoyyotTk.',
+          '.kTTbbbbTTk.',
+          '..kTTTTTTk..',
+          '..kBB..BBk..',
+          '...kBk.kBk..',
+          '...kk...kk..'
+        ],
+        // Enemies
+        witch0: [
+          '.....kkk....',
+          '....kccck...',
+          '...kccppk...',
+          '.kkcccccckk.',
+          '...kgkkgk...',
+          '...kggggk...',
+          '..kPccccPk..',
+          '.kPPccccPPk.',
+          'yddbbbbbbbbk',
+          'yykPccccPk..',
+          'y..kcc.ck...',
+          '............'
+        ],
+        witch1: [
+          '............',
+          '.....kkk....',
+          '....kccck...',
+          '...kccppk...',
+          '.kkcccccckk.',
+          '...kgkkgk...',
+          '...kggggk...',
+          '..kPccccPk..',
+          'yykPccccPPk.',
+          'yddbbbbbbbbk',
+          'y..kcc.ck...',
+          '............'
+        ],
+        cat0: [
+          '............',
+          '..kk....kk..',
+          '.kckk..kkck.',
+          '.kcccccccck.',
+          '.kcykcckyck.',
+          '.kcccccccck.',
+          '..kcccccck.k',
+          '..kcccccckk.',
+          '..kck..kck..',
+          '..kk....kk..'
+        ],
+        cat1: [
+          '............',
+          '..kk....kk..',
+          '.kckk..kkck.',
+          '.kcccccccck.',
+          '.kcykcckyck.',
+          '.kcccccccck.',
+          '..kcccccckk.',
+          '.kcccccccck.',
+          '.kck....kck.',
+          '.kk......kk.'
+        ],
+        hag0: [
+          '....kkkk....',
+          '...kPPPPk...',
+          '..kPPggPPk..',
+          '.kkPPPPPPkk.',
+          '...kgkkgk...',
+          '..kGggggGk..',
+          '.kPPccccPPk.',
+          'kPPckggkcPPk',
+          'kPPckGGkcPPk',
+          '.kPckkkkcPk.',
+          '..kcc..cck..',
+          '..kk....kk..'
+        ],
+        hag1: [
+          '....kkkk....',
+          '...kPPPPk...',
+          '..kPPggPPk..',
+          '.kkPPPPPPkk.',
+          '...kgkkgk...',
+          '..kGggggGk..',
+          '.kPPccccPPk.',
+          'kPPckYgkCPPk',
+          'kPPckggkcPPk',
+          '.kPckkkkcPk.',
+          '...kcc.cck..',
+          '...kk...kk..'
+        ],
+        bat0: [
+          '............',
+          'k..........k',
+          'kck.k..k.kck',
+          'kcckkcckkcck',
+          '.kccrckrcck.',
+          '..kcccccck..',
+          '...kk..kk...',
+          '............'
+        ],
+        bat1: [
+          '............',
+          '............',
+          '....k..k....',
+          '..kkcccckk..',
+          '.kccrckrcck.',
+          'kcckcccckcck',
+          'kck.k..k.kck',
+          'k..........k'
+        ],
+        // Mist Witch (cyan/spectral stealth witch)
+        mist0: [
+          '....kkkk....',
+          '...kAAAAk...',
+          '..kAAaaAAk..',
+          '.kkAAAAAAkk.',
+          '...kakkaK...'.replace('K', 'k'),
+          '...kAAAAk...',
+          '..kAAaaAAk..',
+          '.kAaaAAaaAk.',
+          '.kAaaaaaaAk.',
+          '..kAA.AAk...',
+          '..kA...Ak...',
+          '............'
+        ],
+        mist1: [
+          '............',
+          '....kkkk....',
+          '...kAAAAk...',
+          '..kAAaaAAk..',
+          '.kkAAAAAAkk.',
+          '...kakkak...',
+          '...kAAAAk...',
+          '..kAAaaAAk..',
+          '.kAaaaaaaAk.',
+          '..kAAaAAk...',
+          '...kA.Ak....',
+          '............'
+        ],
+        // Necro Witch (summons skeletons)
+        necro0: [
+          '....kkkk....',
+          '...kcccck...',
+          '..kcceecck..',
+          '.kkcccccckk.',
+          '...kekkek...',
+          '...kcccck...',
+          '.kkPccccPkk.',
+          'kykPceecPkyk',
+          '.kkPccccPkk.',
+          '..kPPccPPk..',
+          '..kcc..cck..',
+          '..kk....kk..'
+        ],
+        necro1: [
+          '....kkkk....',
+          '...kcccck...',
+          '..kcceecck..',
+          '.kkcccccckk.',
+          '...kekkek...',
+          '...kcccck...',
+          '.kkPccccPkk.',
+          'kYkPceecPkYk',
+          '.kkPccccPkk.',
+          '..kPPccPPk..',
+          '...kcc.cck..',
+          '...kk...kk..'
+        ],
+        // Bone Skeleton
+        skel0: [
+          '...kkkk...',
+          '..keeeek..',
+          '..kekkek..',
+          '...kttk...',
+          '..keeeek..',
+          '.keekkeek.',
+          '..keeeek..',
+          '...kttk...',
+          '..kek.kek.',
+          '..kk...kk.'
+        ],
+        skel1: [
+          '...kkkk...',
+          '..keeeek..',
+          '..kekkek..',
+          '...kttk...',
+          '..keeeek..',
+          '.keekkeek.',
+          '..keeeek..',
+          '...kttk...',
+          '.kek...kek',
+          '.kk.....kk'
+        ],
+        // Boss 1: Blood Moon Arch-Witch
+        boss0: [
+          '.......kkkk.......',
+          '......kcccck......',
+          '.....kccmmcck.....',
+          '....kccmmmmcck....',
+          '..kkccccyycccckk..',
+          '.....kskkkksk.....',
+          '.....ksmkkmsk.....',
+          '....kRRccccRRk....',
+          '...kRmmccccmmRk...',
+          '..kRRmmccccmmRRk..',
+          '.kRmmkcccccckmmRk.',
+          '.kRmkcccccccckmRk.',
+          '..kk.kcccccck.kk..',
+          '.....kccmmcck.....',
+          '....kccmmmmcck....',
+          '....kcc.kk.cck....'
+        ],
+        boss1: [
+          '.......kkkk.......',
+          '......kcccck......',
+          '.....kccyycck.....',
+          '....kccmmmmcck....',
+          '..kkccccmmcccckk..',
+          '.....kskkkksk.....',
+          '.....ksYkkYsk.....',
+          '....kRRccccRRk....',
+          '...kRmmccccmmRk...',
+          '.kRRmmccccccmmRRk.',
+          '.kRmmkcccccckmmRk.',
+          '..kRkcccccccckRk..',
+          '....kcccccccck....',
+          '.....kccmmcck.....',
+          '....kcc.kk.cck....',
+          '....kk......kk....'
+        ],
+        // Boss 2: Inferno Coven Lord (Wave 6, 12...)
+        lord0: [
+          '..kk..........kk..',
+          '.krrk..kkkk..krrk.',
+          '.krrokkoooookorrk.',
+          '..kRRkooyyookRRk..',
+          '...kkcccccccckk...',
+          '....kccYkkYcck....',
+          '....kcccccccck....',
+          '..kkRRccccccRRkk..',
+          '.kRRooccccccoorRk.',
+          'kRRooykcccckyoorRk',
+          'kRRookcccccckoorRk',
+          '.kRRkcccccccckRRk.',
+          '..kk.kccmmcck.kk..',
+          '....kccmmmmcck....',
+          '...kccmm..mmcck...',
+          '...kkkk....kkkk...'
+        ],
+        lord1: [
+          '.kk............kk.',
+          '.krrk..kkkk..krrk.',
+          '..krokkoYYookork..',
+          '..kRRkoooookRRRk..',
+          '...kkcccccccckk...',
+          '....kccrkkccrk....',
+          '....kcccccccck....',
+          '.kkRRRccccccRRRkk.',
+          'kRRooyccccccyoorRk',
+          'kRRookcccccckoorRk',
+          '.kRRkcccccccckRRk.',
+          '..kkkcccccccckkk..',
+          '....kccmmmmcck....',
+          '....kccmm..cck....',
+          '...kcc......cck...',
+          '...kk........kk...'
+        ],
+        // Structures & Pickups
+        turret0: [
+          '...ko...',
+          '..koYo..',
+          '.krrrrk.',
+          'kTTTTTTk',
+          '.kTttTk.',
+          '..kTTk..',
+          '.kTTTTk.',
+          'kkkkkkkk'
+        ],
+        turret1: [
+          '....ok..',
+          '..kYoo..',
+          '.krrrrk.',
+          'kTTTTTTk',
+          '.kTttTk.',
+          '..kTTk..',
+          '.kTTTTk.',
+          'kkkkkkkk'
+        ],
+        barrel: [
+          '..kkkk..',
+          '.kbbbbk.',
+          'kTbbbbTk',
+          'kbbrybbk',
+          'kbbrybbk',
+          'kTbbbbTk',
+          '.kbbbbk.',
+          '..kkkk..'
+        ],
+        ember: [
+          '...kk...',
+          '..koyk..',
+          '.koYrok.',
+          '.krYYok.',
+          '..kbbk..',
+          '.kbbbbk.',
+          '..kkkk..'
+        ],
+        coin: [
+          '..kkkk..',
+          '.kyYYyk.',
+          'kyYyyYyk',
+          'kyyYyyyk',
+          '.kyyyok.',
+          '..kkkk..'
+        ]
+      };
+
+      const SPRITES = {};
+      const SPRITES_FLASH = {};
+      for (const [key, grid] of Object.entries(SPRITE_GRIDS)) {
+        SPRITES[key] = buildSprite(grid, PAL, false);
+        SPRITES_FLASH[key] = buildSprite(grid, PAL, true);
+      }
+
+      // =========================================================
+      // 6. PRE-BAKED VILLAGE PIXEL ART BACKGROUND
+      // =========================================================
+      const bgCanvas = document.createElement('canvas');
+      bgCanvas.width = W;
+      bgCanvas.height = H;
+      const bctx = bgCanvas.getContext('2d');
+
+      function drawPixelHouse(c, x, y, w, h, roofCol, roofDark) {
+        c.fillStyle = '#382a2e';
+        c.fillRect(x, y + 10, w, h - 10);
+        c.fillStyle = '#4e3c3c';
+        c.fillRect(x + 2, y + 12, w - 4, h - 14);
+        c.fillStyle = '#24181b';
+        c.fillRect(x + Math.floor(w / 2) - 1, y + 10, 2, h - 10);
+        c.fillRect(x, y + 10, w, 2);
+        c.fillStyle = '#1b1116';
+        c.fillRect(x + 6, y + 16, 8, 8);
+        c.fillStyle = '#f2a23a';
+        c.fillRect(x + 7, y + 17, 6, 6);
+        c.fillStyle = '#ffe382';
+        c.fillRect(x + 8, y + 18, 2, 2);
+        c.fillStyle = '#24181b';
+        c.fillRect(x + 9, y + 16, 1, 8);
+        c.fillRect(x + 6, y + 19, 8, 1);
+        for (let r = 0; r < 12; r++) {
+          const inset = Math.max(0, 10 - r);
+          c.fillStyle = r % 2 === 0 ? roofCol : roofDark;
+          c.fillRect(x - 3 + inset, y + r, w + 6 - inset * 2, 1);
+        }
+        c.fillStyle = '#2a222b';
+        c.fillRect(x + w - 10, y - 3, 6, 9);
+      }
+
+      function drawPixelTree(c, x, y) {
+        c.fillStyle = '#211512';
+        c.fillRect(x - 2, y + 4, 4, 8);
+        c.fillStyle = '#12221b';
+        c.fillRect(x - 8, y - 2, 16, 7);
+        c.fillStyle = '#1a3327';
+        c.fillRect(x - 7, y - 7, 14, 7);
+        c.fillStyle = '#234233';
+        c.fillRect(x - 5, y - 12, 10, 6);
+        c.fillStyle = '#2d5440';
+        c.fillRect(x - 3, y - 15, 6, 4);
+      }
+
+      function bakeBackground() {
+        bctx.fillStyle = '#161b1d';
+        bctx.fillRect(0, 0, W, H);
+        let seed = 1337;
+        const rand = () => {
+          seed = (seed * 16807) % 2147483647;
+          return (seed - 1) / 2147483646;
+        };
+        for (let i = 0; i < 650; i++) {
+          bctx.fillStyle = rand() > 0.5 ? '#1b2424' : '#12181a';
+          bctx.fillRect(Math.floor(rand() * W), Math.floor(rand() * H), 2, 2);
+        }
+        bctx.fillStyle = '#262022';
+        bctx.fillRect(PYRE_X - 24, 0, 48, H);
+        bctx.fillRect(0, PYRE_Y - 22, W, 44);
+        for (let i = 0; i < 220; i++) {
+          const onVert = rand() > 0.5;
+          const rx = onVert ? PYRE_X - 22 + Math.floor(rand() * 44) : Math.floor(rand() * W);
+          const ry = onVert ? Math.floor(rand() * H) : PYRE_Y - 20 + Math.floor(rand() * 40);
+          bctx.fillStyle = rand() > 0.5 ? '#30282b' : '#1e191b';
+          bctx.fillRect(rx, ry, 3, 2);
+        }
+        for (let ty = -54; ty <= 54; ty += 8) {
+          for (let tx = -72; tx <= 72; tx += 10) {
+            const dist = Math.hypot(tx / 1.35, ty);
+            if (dist < 54) {
+              const ox = (Math.floor(ty / 8) % 2) * 5;
+              const px = Math.floor(PYRE_X + tx + ox);
+              const py = Math.floor(PYRE_Y + ty);
+              bctx.fillStyle = dist < 34 ? '#352b2e' : '#2a2328';
+              bctx.fillRect(px, py, 8, 6);
+              bctx.fillStyle = '#1b161b';
+              bctx.fillRect(px, py + 6, 9, 1);
+              bctx.fillRect(px + 8, py, 1, 6);
+            }
+          }
+        }
+        for (let a = 0; a < 16; a++) {
+          const ang = (a / 16) * Math.PI * 2;
+          const sx = Math.round(PYRE_X + Math.cos(ang) * 20);
+          const sy = Math.round(PYRE_Y + Math.sin(ang) * 16);
+          bctx.fillStyle = '#534954';
+          bctx.fillRect(sx - 3, sy - 2, 6, 4);
+          bctx.fillStyle = '#756878';
+          bctx.fillRect(sx - 2, sy - 2, 4, 2);
+        }
+        drawPixelHouse(bctx, 18, 12, 46, 32, '#5e2c33', '#421e24');
+        drawPixelHouse(bctx, W - 64, 12, 46, 32, '#4a3047', '#332031');
+        drawPixelHouse(bctx, 16, H - 44, 44, 30, '#59372a', '#3d251c');
+        drawPixelHouse(bctx, W - 62, H - 44, 44, 30, '#4f2c36', '#381e26');
+
+        const trees = [
+          [80, 22], [105, 18], [134, 24], [W - 82, 22], [W - 108, 19], [W - 135, 25],
+          [78, H - 16], [108, H - 18], [W - 80, H - 16], [W - 112, H - 20],
+          [16, 76], [24, 102], [W - 18, 76], [W - 24, 102],
+          [16, H - 78], [22, H - 102], [W - 18, H - 78], [W - 24, H - 102]
+        ];
+        trees.forEach(([tx, ty]) => drawPixelTree(bctx, tx, ty));
+
+        bctx.fillStyle = '#473023';
+        for (let fx = 148; fx <= 198; fx += 8) {
+          bctx.fillRect(fx, 18, 3, 9);
+          bctx.fillRect(fx, H - 22, 3, 9);
+        }
+        for (let fx = W - 202; fx <= W - 150; fx += 8) {
+          bctx.fillRect(fx, 18, 3, 9);
+          bctx.fillRect(fx, H - 22, 3, 9);
+        }
+        bctx.fillStyle = '#332117';
+        bctx.fillRect(148, 21, 52, 2);
+        bctx.fillRect(148, H - 19, 52, 2);
+        bctx.fillRect(W - 202, 21, 54, 2);
+        bctx.fillRect(W - 202, H - 19, 54, 2);
+      }
+      bakeBackground();
+
+      // =========================================================
+      // 7. ROGUELITE WAVE UPGRADES & WEATHER DEFINITIONS
+      // =========================================================
+      const UPGRADES = [
+        {
+          id: 'multishot', icon: '🔥', name: '多重烈焰',
+          desc: '火把 +1 發 / 噴射更廣 / 火牆更闊', max: 4,
+          apply: (s) => { s.player.projectiles += 1; }
+        },
+        {
+          id: 'fireball', icon: '☄️', name: '爆裂炎彈',
+          desc: '武器附帶範圍爆炸並大幅強化灼燒傷害', max: 4,
+          apply: (s) => { s.player.blastRadius += 15; s.player.burnDps += 6; }
+        },
+        {
+          id: 'orbit', icon: '🌀', name: '聖火環繞',
+          desc: '增加 1 團自動灼燒魔物嘅旋轉聖火球', max: 4,
+          apply: (s) => { s.player.orbitOrbs += 1; }
+        },
+        {
+          id: 'rapid', icon: '⚡', name: '連珠猛火',
+          desc: '全武器攻速 +20%，傷害提升 18%', max: 5,
+          apply: (s) => { s.player.fireRateMult *= 0.82; s.player.dmg = Math.round(s.player.dmg * 1.18); }
+        },
+        {
+          id: 'chain', icon: '✨', name: '連環焚燒',
+          desc: '被燒死嘅魔物爆出火花，點燃附近敵人', max: 3,
+          apply: (s) => { s.player.chainLevel += 1; }
+        },
+        {
+          id: 'engineer', icon: '🗼', name: '聖火工匠',
+          desc: '火盆炮塔傷害 +40%、上限 +1，並送 35 金幣', max: 3,
+          apply: (s) => { s.player.turretBonus += 0.4; s.player.maxTurrets += 1; s.runGold += 35; s.earnedGold += 35; }
+        },
+        {
+          id: 'stoke', icon: '🪵', name: '添柴加火',
+          desc: '回復 40% 聖火耐久、補 1 格生命並擴大聖火光環', max: 99,
+          apply: (s) => {
+            s.pyre.hp = Math.min(s.pyre.maxHp, s.pyre.hp + s.pyre.maxHp * 0.4);
+            s.pyre.auraRadius += 10;
+            s.player.hp = Math.min(s.player.maxHp, s.player.hp + 1);
+          }
+        },
+        {
+          id: 'boots', icon: '🥾', name: '疾風獵靴',
+          desc: '移速 +18%，烈焰爆發充能速度提升 25%', max: 3,
+          apply: (s) => { s.player.speed += 16; s.player.novaChargeBonus += 0.25; }
+        }
+      ];
+
+      const WEATHERS = {
+        clear: { id: 'clear', label: '🌙 靜謐月夜', desc: '夜空晴朗，聖火穩定燃燒' },
+        rain: { id: 'rain', label: '⛈️ 雷雨之夜', desc: '雷電隨機劈落！小心避開閃電圈' },
+        fog: { id: 'fog', label: '🌫️ 詭異濃霧', desc: '迷霧籠罩村邊，注意靠近嘅魔影' },
+        blood: { id: 'blood', label: '🩸 血月降臨', desc: '魔物狂暴加速，但金幣與分數 +35%！' }
+      };
+
+      // =========================================================
+      // 8. GAME STATE
+      // =========================================================
+      let autoFire = true;
+      let crtOn = true;
+      let gameState = 'title';
+      let state = null;
+
+      function getSelectedClassObj() {
+        return CLASSES.find((c) => c.id === save.selectedClass) || CLASSES[0];
+      }
+
+      function createFreshState() {
+        const cls = getSelectedClassObj();
+        const st = cls.stats;
+        const dmgMult = 1 + (save.shop.dmg || 0) * 0.12;
+        const pyreMax = 100 + (save.shop.pyreHp || 0) * 25;
+        const hpMax = st.hp + (save.shop.hp || 0);
+        const startGold = (save.shop.startGold || 0) * 30 + (st.startBonusGold || 0);
+
+        // Pre-seed raindrops
+        const rainDrops = [];
+        for (let i = 0; i < 65; i++) {
+          rainDrops.push({ x: Math.random() * W, y: Math.random() * H, len: 5 + Math.random() * 5 });
+        }
+
+        return {
+          time: 0,
+          wave: 1,
+          weather: WEATHERS.clear,
+          score: 0,
+          kills: 0,
+          runGold: startGold,
+          earnedGold: 0,
+          combo: 0,
+          comboTimer: 0,
+          comboBonus: st.comboBonus || 0,
+          goldMult: 1 + (save.shop.greed || 0) * 0.2,
+          shake: 0,
+          flashAlpha: 0,
+          lightningFlash: 0,
+          lightningTimer: 3.5,
+          lightningStrikes: [],
+          rainDrops,
+          bannerTimer: 0,
+          spawnQueue: [],
+          spawnTimer: 0,
+          waveClearDelay: 0,
+          upgradeCounts: {},
+          pyre: {
+            x: PYRE_X,
+            y: PYRE_Y,
+            hp: pyreMax,
+            maxHp: pyreMax,
+            auraRadius: 42,
+            hurtFlash: 0
+          },
+          player: {
+            classId: cls.id,
+            sprite: cls.sprite,
+            x: PYRE_X,
+            y: PYRE_Y + 34,
+            vx: 0,
+            vy: 0,
+            facing: 1,
+            speed: st.speed,
+            hp: hpMax,
+            maxHp: hpMax,
+            invuln: 0,
+            weapon: 0, // 0: Torch, 1: Flamethrower, 2: Fire Wall
+            fireCooldown: 0,
+            fireRateMult: st.fireRateMult,
+            dmg: Math.round(14 * dmgMult),
+            burnDps: Math.round(8 * st.burnMult * dmgMult),
+            projectiles: 1,
+            blastRadius: 0,
+            orbitOrbs: st.startOrbs,
+            orbitAngle: 0,
+            chainLevel: 0,
+            novaCharge: 100,
+            novaChargeBonus: st.novaMult,
+            buildDiscount: st.buildDiscount,
+            turretBonus: 1.0,
+            maxTurrets: 4
+          },
+          turrets: [],
+          barrels: [],
+          fireWalls: [],
+          enemies: [],
+          bullets: [],
+          enemyBullets: [],
+          puddles: [],
+          pickups: [],
+          particles: [],
+          floatTexts: [],
+          novaWaves: []
+        };
+      }
+
+      // =========================================================
+      // 9. MENU RENDERING (CLASSES & PERMANENT SHOP)
+      // =========================================================
+      function renderClassCards() {
+        el.classGrid.innerHTML = '';
+        CLASSES.forEach((cls) => {
+          const active = save.selectedClass === cls.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `pixel-btn text-left rounded-md border p-2.5 flex flex-col gap-1 transition ${
+            active ? 'class-active border-amber-400' : 'border-amber-500/25 bg-black/35 hover:bg-black/55'
+          }`;
+          btn.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-amber-100">${cls.icon} ${cls.name}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono">${cls.tag}</span>
+            </div>
+            <p class="text-[11px] text-amber-100/75 leading-snug">${cls.desc}</p>
+          `;
+          btn.addEventListener('click', () => {
+            save.selectedClass = cls.id;
+            persistSave();
+            renderClassCards();
+            if (gameState === 'title') {
+              state = createFreshState();
+              updateHud();
+            }
+          });
+          el.classGrid.appendChild(btn);
+        });
+      }
+
+      function renderShopCards() {
+        el.bankGoldDisplay.textContent = save.bankGold;
+        el.shopGrid.innerHTML = '';
+        META_SHOP.forEach((item) => {
+          const lv = save.shop[item.id] || 0;
+          const maxed = lv >= item.max;
+          const cost = getShopCost(item);
+          const canBuy = !maxed && save.bankGold >= cost;
+
+          const card = document.createElement('div');
+          card.className = 'rounded-md border border-amber-500/25 bg-black/40 p-2.5 flex items-center justify-between gap-2';
+          card.innerHTML = `
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-bold text-amber-100">${item.icon} ${item.name}</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Lv.${lv}/${item.max}</span>
+              </div>
+              <div class="text-[11px] text-amber-100/70 mt-0.5">${item.desc}</div>
+            </div>
+            <button type="button" ${canBuy ? '' : 'disabled'} class="pixel-btn shrink-0 px-2.5 py-1.5 rounded text-xs font-bold ${
+              maxed
+                ? 'bg-emerald-700/40 text-emerald-200 border border-emerald-500/40'
+                : canBuy
+                  ? 'bg-yellow-400 hover:bg-yellow-300 text-slate-950'
+                  : 'bg-white/10 text-amber-100/40 cursor-not-allowed'
+            }">
+              ${maxed ? '已滿級' : `🪙 ${cost}`}
+            </button>
+          `;
+          const buyBtn = card.querySelector('button');
+          if (canBuy) {
+            buyBtn.addEventListener('click', () => {
+              save.bankGold -= cost;
+              save.shop[item.id] = lv + 1;
+              persistSave();
+              SFX.upgrade();
+              renderShopCards();
+            });
+          }
+          el.shopGrid.appendChild(card);
+        });
+      }
+
+      function switchMenuTab(tab) {
+        if (tab === 'shop') {
+          el.panelPlay.classList.add('hidden');
+          el.panelShop.classList.remove('hidden');
+          el.tabShop.className = 'px-2.5 py-1 bg-amber-500 text-slate-950 font-bold';
+          el.tabPlay.className = 'px-2.5 py-1 bg-black/40 text-amber-200 hover:bg-black/60 font-bold';
+          renderShopCards();
+        } else {
+          el.panelShop.classList.add('hidden');
+          el.panelPlay.classList.remove('hidden');
+          el.tabPlay.className = 'px-2.5 py-1 bg-amber-500 text-slate-950 font-bold';
+          el.tabShop.className = 'px-2.5 py-1 bg-black/40 text-amber-200 hover:bg-black/60 font-bold';
+          renderClassCards();
+        }
+      }
+
+      // =========================================================
+      // 10. INPUT HANDLING
+      // =========================================================
+      const keys = {};
+      const pointer = {
+        x: PYRE_X + 60, y: PYRE_Y, down: false,
+        touchActive: false, touchOriginX: 0, touchOriginY: 0, touchDx: 0, touchDy: 0
+      };
+
+      function canvasCoords(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((clientX - rect.left) / rect.width) * W,
+          y: ((clientY - rect.top) / rect.height) * H
+        };
+      }
+
+      function selectWeapon(idx) {
+        if (!state) return;
+        state.player.weapon = idx;
+        [el.btnWep0, el.btnWep1, el.btnWep2].forEach((b, i) => {
+          b.classList.toggle('weapon-active', i === idx);
+        });
+      }
+
+      window.addEventListener('keydown', (e) => {
+        const k = e.key.toLowerCase();
+        keys[k] = true;
+        if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k) && gameState === 'playing') {
+          e.preventDefault();
+        }
+        if (gameState === 'playing') {
+          if (k === ' ') triggerNova();
+          else if (k === '1') selectWeapon(0);
+          else if (k === '2') selectWeapon(1);
+          else if (k === '3') selectWeapon(2);
+          else if (k === 'q') buildTurret();
+          else if (k === 'e') buildBarrel();
+        }
+        if ((k === 'p' || k === 'escape') && (gameState === 'playing' || gameState === 'paused')) {
+          togglePause();
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        keys[e.key.toLowerCase()] = false;
+      });
+
+      canvas.addEventListener('mousemove', (e) => {
+        const pos = canvasCoords(e.clientX, e.clientY);
+        pointer.x = pos.x;
+        pointer.y = pos.y;
+      });
+
+      canvas.addEventListener('mousedown', (e) => {
+        ensureAudio();
+        const pos = canvasCoords(e.clientX, e.clientY);
+        pointer.x = pos.x;
+        pointer.y = pos.y;
+        if (e.button === 2) {
+          if (gameState === 'playing') triggerNova();
+        } else {
+          pointer.down = true;
+        }
+      });
+
+      window.addEventListener('mouseup', () => { pointer.down = false; });
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (gameState !== 'playing') return;
+        e.preventDefault();
+        ensureAudio();
+        const pos = canvasCoords(e.touches[0].clientX, e.touches[0].clientY);
+        pointer.touchActive = true;
+        pointer.touchOriginX = pos.x;
+        pointer.touchOriginY = pos.y;
+        pointer.touchDx = 0;
+        pointer.touchDy = 0;
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (!pointer.touchActive) return;
+        e.preventDefault();
+        const pos = canvasCoords(e.touches[0].clientX, e.touches[0].clientY);
+        const dx = pos.x - pointer.touchOriginX;
+        const dy = pos.y - pointer.touchOriginY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 3) {
+          pointer.touchDx = dx / Math.max(dist, 24);
+          pointer.touchDy = dy / Math.max(dist, 24);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', () => {
+        pointer.touchActive = false;
+        pointer.touchDx = 0;
+        pointer.touchDy = 0;
+      });
+
+      // =========================================================
+      // 11. DEFENSE STRUCTURES (TURRET & EXPLOSIVE OIL BARREL)
+      // =========================================================
+      function getTurretCost() {
+        return Math.round(40 * (state ? state.player.buildDiscount : 1));
+      }
+
+      function getBarrelCost() {
+        return Math.round(25 * (state ? state.player.buildDiscount : 1));
+      }
+
+      function buildTurret() {
+        if (gameState !== 'playing' || !state) return;
+        const cost = getTurretCost();
+        if (state.runGold < cost) {
+          addFloatText(state.player.x, state.player.y - 12, '金幣唔夠！', '#ff8080');
+          return;
+        }
+        if (state.turrets.length >= state.player.maxTurrets) {
+          addFloatText(state.player.x, state.player.y - 12, `炮塔已達上限(${state.player.maxTurrets})`, '#ffd54a');
+          return;
+        }
+        state.runGold -= cost;
+        const px = Math.max(34, Math.min(W - 34, state.player.x));
+        const py = Math.max(34, Math.min(H - 30, state.player.y));
+        state.turrets.push({
+          x: px, y: py, hp: 50, maxHp: 50, fireCd: 0.2, range: 145
+        });
+        SFX.build();
+        addParticles(px, py, 12, ['#ffd54a', '#f57d22', '#8e99a8'], 15, 50, 0.35, 2);
+        addFloatText(px, py - 12, '🗼 建造火盆炮塔！', '#ffd54a');
+      }
+
+      function buildBarrel() {
+        if (gameState !== 'playing' || !state) return;
+        const cost = getBarrelCost();
+        if (state.runGold < cost) {
+          addFloatText(state.player.x, state.player.y - 12, '金幣唔夠！', '#ff8080');
+          return;
+        }
+        if (state.barrels.length >= 6) {
+          addFloatText(state.player.x, state.player.y - 12, '油桶上限 6 個！', '#ffd54a');
+          return;
+        }
+        state.runGold -= cost;
+        const ang = getAimAngle();
+        const px = Math.max(32, Math.min(W - 32, state.player.x + Math.cos(ang) * 14));
+        const py = Math.max(32, Math.min(H - 28, state.player.y + Math.sin(ang) * 14));
+        state.barrels.push({ x: px, y: py, armed: 0.35 });
+        SFX.build();
+        addFloatText(px, py - 10, '🛢️ 放置油桶', '#ffae52');
+      }
+
+      function detonateBarrel(br) {
+        SFX.barrelBoom();
+        state.shake = Math.max(state.shake, 7);
+        state.novaWaves.push({ x: br.x, y: br.y, r: 5, maxR: 64, color: '#ff7b29', alpha: 0.9 });
+        addParticles(br.x, br.y, 24, ['#fff4a8', '#ffd54a', '#f57d22', '#d93829'], 25, 110, 0.55, 3);
+        addFloatText(br.x, br.y - 12, '💥 油桶大爆炸！', '#ffae33');
+
+        // Spawn lingering fire wall pool!
+        state.fireWalls.push({ x: br.x, y: br.y, r: 30, life: 4.5, tick: 0 });
+
+        const boomDmg = 45 + state.wave * 8;
+        for (const e of state.enemies) {
+          if (e.hp > 0 && Math.hypot(e.x - br.x, e.y - br.y) <= 66) {
+            damageEnemy(e, boomDmg, true, false);
+          }
+        }
+      }
+
+      // =========================================================
+      // 12. WAVE, WEATHER & ENEMY SPAWNING
+      // =========================================================
+      function showBanner(text, duration = 2.6) {
+        el.waveBannerText.textContent = text;
+        el.waveBanner.classList.remove('hidden');
+        state.bannerTimer = duration;
+      }
+
+      function pickWeather(waveNum) {
+        if (waveNum % 3 === 0) return WEATHERS.blood;
+        if (waveNum === 1) return WEATHERS.clear;
+        const roll = (waveNum + Math.floor(Math.random() * 2)) % 3;
+        if (roll === 0) return WEATHERS.rain;
+        if (roll === 1) return WEATHERS.fog;
+        return WEATHERS.clear;
+      }
+
+      function setupWave(waveNum) {
+        state.wave = waveNum;
+        state.weather = pickWeather(waveNum);
+        state.lightningStrikes = [];
+        state.lightningTimer = 2.6;
+        el.weatherPill.textContent = state.weather.label;
+
+        const q = [];
+        const baseCount = 6 + waveNum * 3;
+        for (let i = 0; i < baseCount; i++) {
+          const r = Math.random();
+          if (waveNum >= 4 && r < 0.14) q.push('necro');
+          else if (waveNum >= 3 && r < 0.28) q.push('hag');
+          else if (waveNum >= 2 && r < 0.44) q.push('mist');
+          else if (waveNum >= 2 && r < 0.62) q.push('cat');
+          else if (r < 0.82) q.push('witch');
+          else q.push('bat');
+        }
+
+        if (waveNum % 6 === 0) {
+          q.push('lord');
+          SFX.bossWarn();
+          showBanner(`🩸 第 ${waveNum} 波：煉獄魔女領主降臨！（金幣 +35%）`, 3.4);
+        } else if (waveNum % 3 === 0) {
+          q.push('boss');
+          SFX.bossWarn();
+          showBanner(`🩸 第 ${waveNum} 波：紅月大女巫降臨！（金幣 +35%）`, 3.2);
+        } else {
+          showBanner(`第 ${waveNum} 波 · ${state.weather.label} — ${state.weather.desc}`, 2.8);
+        }
+
+        state.spawnQueue = q;
+        state.spawnTimer = 0.5;
+        state.waveClearDelay = 0;
+      }
+
+      function spawnEnemy(type, customPos = null) {
+        let x = 0, y = 0;
+        if (customPos) {
+          x = customPos.x;
+          y = customPos.y;
+        } else {
+          const edge = Math.floor(Math.random() * 4);
+          if (edge === 0) { x = 40 + Math.random() * (W - 80); y = -12; }
+          else if (edge === 1) { x = 40 + Math.random() * (W - 80); y = H + 12; }
+          else if (edge === 2) { x = -12; y = 40 + Math.random() * (H - 80); }
+          else { x = W + 12; y = 40 + Math.random() * (H - 80); }
+        }
+
+        const scale = 1 + (state.wave - 1) * 0.18;
+        const speedMult = state.weather.id === 'blood' ? 1.1 : 1.0;
+
+        const templates = {
+          witch: { hp: Math.round(28 * scale), speed: 34, r: 8, score: 120, gold: 8, shootCd: 2.2, target: 'mixed', sprite: 'witch' },
+          cat:   { hp: Math.round(18 * scale), speed: 58, r: 7, score: 90,  gold: 6, shootCd: 99,  target: 'pyre',  sprite: 'cat' },
+          hag:   { hp: Math.round(64 * scale), speed: 24, r: 9, score: 200, gold: 14, shootCd: 2.8, target: 'pyre',  sprite: 'hag' },
+          bat:   { hp: Math.round(13 * scale), speed: 50, r: 6, score: 70,  gold: 5, shootCd: 99,  target: 'player',sprite: 'bat' },
+          mist:  { hp: Math.round(26 * scale), speed: 44, r: 8, score: 160, gold: 11, shootCd: 2.6, target: 'player',sprite: 'mist', stealth: true },
+          necro: { hp: Math.round(46 * scale), speed: 25, r: 8, score: 210, gold: 15, shootCd: 3.6, target: 'pyre',  sprite: 'necro' },
+          skel:  { hp: Math.round(16 * scale), speed: 38, r: 6, score: 50,  gold: 4, shootCd: 99,  target: 'pyre',  sprite: 'skel' },
+          boss:  { hp: Math.round(260 * (1 + (state.wave / 3 - 1) * 0.5)), speed: 32, r: 13, score: 1200, gold: 65, shootCd: 1.8, target: 'mixed', sprite: 'boss', isBoss: true, bossTitle: '紅月大女巫 · 莫甘娜', teleportCd: 5.5 },
+          lord:  { hp: Math.round(420 * (1 + (state.wave / 6 - 1) * 0.55)), speed: 30, r: 14, score: 2000, gold: 110, shootCd: 1.45, target: 'mixed', sprite: 'lord', isBoss: true, bossTitle: '煉獄魔女領主 · 緋紅女王', teleportCd: 4.8 }
+        };
+
+        const tpl = templates[type];
+        state.enemies.push({
+          type, x, y, vx: 0, vy: 0,
+          hp: tpl.hp, maxHp: tpl.hp,
+          speed: (tpl.speed + Math.min(18, state.wave * 1.4)) * speedMult,
+          r: tpl.r, score: tpl.score, gold: tpl.gold,
+          sprite: tpl.sprite,
+          isBoss: !!tpl.isBoss,
+          bossTitle: tpl.bossTitle || '',
+          stealth: !!tpl.stealth,
+          stealthPhase: Math.random() * 6,
+          target: tpl.target,
+          shootTimer: tpl.shootCd * (0.5 + Math.random() * 0.5),
+          shootCd: tpl.shootCd,
+          teleportTimer: tpl.teleportCd || 0,
+          burnTimer: 0, burnTick: 0, flashTimer: 0,
+          wobblePhase: Math.random() * Math.PI * 2,
+          facing: 1
+        });
+      }
+
+      // =========================================================
+      // 13. PARTICLES, FLOATING TEXT & COMBAT
+      // =========================================================
+      function addParticles(x, y, count, colors, speedMin = 15, speedMax = 65, life = 0.45, size = 2) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = speedMin + Math.random() * (speedMax - speedMin);
+          state.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 10,
+            life: life * (0.6 + Math.random() * 0.6),
+            maxLife: life,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            size: Math.random() > 0.65 ? size + 1 : size
+          });
+        }
+      }
+
+      function addFloatText(x, y, text, color = '#ffd54a') {
+        state.floatTexts.push({ x, y, text, color, life: 0.78, vy: -22 });
+      }
+
+      function getAimAngle() {
+        const p = state.player;
+        if (autoFire && !pointer.down && state.enemies.length > 0) {
+          let nearest = null;
+          let bestD = Infinity;
+          for (const e of state.enemies) {
+            const d = Math.hypot(e.x - p.x, e.y - p.y);
+            if (d < bestD) { bestD = d; nearest = e; }
+          }
+          if (nearest) return Math.atan2(nearest.y - p.y, nearest.x - p.x);
+        }
+        return Math.atan2(pointer.y - p.y, pointer.x - p.x);
+      }
+
+      function fireCurrentWeapon() {
+        const p = state.player;
+        const baseAng = getAimAngle();
+        p.facing = Math.cos(baseAng) >= 0 ? 1 : -1;
+
+        if (p.weapon === 0) {
+          // Weapon 0: Spinning Sacred Torches
+          const count = p.projectiles;
+          const spread = 0.16;
+          for (let i = 0; i < count; i++) {
+            const ang = baseAng + (i - (count - 1) / 2) * spread;
+            state.bullets.push({
+              kind: 'torch',
+              x: p.x + Math.cos(ang) * 7,
+              y: p.y + Math.sin(ang) * 7,
+              vx: Math.cos(ang) * 220,
+              vy: Math.sin(ang) * 220,
+              life: 1.2,
+              dmg: p.dmg,
+              blastRadius: p.blastRadius,
+              pierce: 0,
+              spin: Math.random() * 6
+            });
+          }
+          SFX.shoot();
+          p.fireCooldown = 0.34 * p.fireRateMult;
+        } else if (p.weapon === 1) {
+          // Weapon 1: Flamethrower Stream (piercing rapid cone)
+          const puffs = 1 + Math.floor(p.projectiles / 2);
+          for (let i = 0; i < puffs; i++) {
+            const ang = baseAng + (Math.random() - 0.5) * (0.28 + p.projectiles * 0.04);
+            const spd = 145 + Math.random() * 40;
+            state.bullets.push({
+              kind: 'flame',
+              x: p.x + Math.cos(baseAng) * 8,
+              y: p.y + Math.sin(baseAng) * 8,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              life: 0.42,
+              dmg: Math.max(4, p.dmg * 0.36),
+              blastRadius: 0,
+              pierce: 3,
+              hitSet: new Set()
+            });
+          }
+          SFX.flame();
+          p.fireCooldown = 0.095 * p.fireRateMult;
+        } else {
+          // Weapon 2: Fire Wall Bomb (creates lingering ground fire strip)
+          state.bullets.push({
+            kind: 'wallbomb',
+            x: p.x + Math.cos(baseAng) * 7,
+            y: p.y + Math.sin(baseAng) * 7,
+            vx: Math.cos(baseAng) * 165,
+            vy: Math.sin(baseAng) * 165,
+            life: 0.65,
+            dmg: Math.round(p.dmg * 0.9),
+            wallRadius: 20 + p.projectiles * 4 + p.blastRadius * 0.4,
+            spin: 0
+          });
+          SFX.wall();
+          p.fireCooldown = 0.78 * p.fireRateMult;
+        }
+      }
+
+      function damageEnemy(e, amount, applyBurn = true, isBurnTick = false) {
+        if (e.hp <= 0) return;
+        e.hp -= amount;
+        e.flashTimer = 0.08;
+        if (applyBurn) {
+          const burnDur = state.weather.id === 'rain' ? 2.2 : 3.0;
+          e.burnTimer = Math.max(e.burnTimer, burnDur);
+        }
+        if (!isBurnTick) {
+          SFX.hit();
+          if (amount >= 6) {
+            addFloatText(e.x + (Math.random() * 8 - 4), e.y - 8, `-${Math.round(amount)}`, '#ffe17d');
+          }
+        }
+        if (e.hp <= 0) killEnemy(e);
+      }
+
+      function killEnemy(e) {
+        state.kills += 1;
+        state.combo += 1;
+        state.comboTimer = 3.2;
+
+        const bloodBonus = state.weather.id === 'blood' ? 1.35 : 1.0;
+        const comboMult = 1 + Math.min(2.2, Math.floor(state.combo / 4) * (0.25 + state.comboBonus));
+        const pts = Math.round(e.score * comboMult * bloodBonus);
+        state.score += pts;
+
+        const goldGain = Math.max(2, Math.round(e.gold * state.goldMult * bloodBonus));
+        state.runGold += goldGain;
+        state.earnedGold += goldGain;
+
+        state.player.novaCharge = Math.min(100, state.player.novaCharge + (e.isBoss ? 45 : 7) * state.player.novaChargeBonus);
+
+        SFX.burnKill();
+        addParticles(e.x, e.y, e.isBoss ? 40 : 15, ['#fff4a8', '#ffd54a', '#f57d22', '#d93829', '#7c45a8'], 20, e.isBoss ? 125 : 78, 0.58, 2);
+        addFloatText(e.x, e.y - 12, `+${pts} 🪙${goldGain}`, '#ffd54a');
+
+        if (e.isBoss) {
+          state.shake = 11;
+          state.flashAlpha = 0.38;
+          addFloatText(e.x, e.y - 24, `${e.bossTitle} 焚滅！`, '#ff99cc');
+        }
+
+        if (state.player.chainLevel > 0) {
+          const rad = 42 + state.player.chainLevel * 12;
+          const chainDmg = 10 + state.player.chainLevel * 8;
+          state.novaWaves.push({ x: e.x, y: e.y, r: 4, maxR: rad, color: '#ff9436', alpha: 0.68 });
+          for (const other of state.enemies) {
+            if (other !== e && other.hp > 0 && Math.hypot(other.x - e.x, other.y - e.y) <= rad) {
+              damageEnemy(other, chainDmg, true, true);
+            }
+          }
+        }
+
+        // Drop Firewood Embers or Bonus Gold Coin
+        const emberChance = e.isBoss ? 1.0 : (e.type === 'hag' || e.type === 'necro' ? 0.6 : 0.3);
+        if (Math.random() < emberChance) {
+          const drops = e.isBoss ? 3 : 1;
+          for (let i = 0; i < drops; i++) {
+            state.pickups.push({
+              kind: 'ember',
+              x: e.x + (Math.random() * 14 - 7),
+              y: e.y + (Math.random() * 14 - 7),
+              life: 11, bob: Math.random() * 6
+            });
+          }
+        }
+        if (e.isBoss || Math.random() < 0.25) {
+          const coins = e.isBoss ? 4 : 1;
+          for (let i = 0; i < coins; i++) {
+            state.pickups.push({
+              kind: 'coin',
+              x: e.x + (Math.random() * 18 - 9),
+              y: e.y + (Math.random() * 18 - 9),
+              life: 12, bob: Math.random() * 6
+            });
+          }
+        }
+      }
+
+      function triggerNova() {
+        const p = state.player;
+        if (p.novaCharge < 100) return;
+        p.novaCharge = 0;
+        state.shake = 9;
+        state.flashAlpha = 0.42;
+        SFX.nova();
+
+        [
+          { x: p.x, y: p.y, maxR: 118 },
+          { x: state.pyre.x, y: state.pyre.y, maxR: 108 }
+        ].forEach((o) => {
+          state.novaWaves.push({ x: o.x, y: o.y, r: 8, maxR: o.maxR, color: '#ffae33', alpha: 0.95 });
+          addParticles(o.x, o.y, 26, ['#fff4a8', '#ffd54a', '#f57d22', '#d93829'], 35, 130, 0.55, 3);
+        });
+
+        state.enemyBullets = [];
+        const novaDmg = 36 + state.wave * 7;
+        for (const e of state.enemies) {
+          if (e.hp <= 0) continue;
+          if (Math.hypot(e.x - p.x, e.y - p.y) <= 125 || Math.hypot(e.x - state.pyre.x, e.y - state.pyre.y) <= 115) {
+            damageEnemy(e, novaDmg, true, false);
+          }
+        }
+        addFloatText(p.x, p.y - 16, '🔥 烈焰爆發！', '#fff08a');
+      }
+
+      function hurtPlayer(dmg = 1) {
+        const p = state.player;
+        if (p.invuln > 0) return;
+        p.hp = Math.max(0, p.hp - dmg);
+        p.invuln = 1.1;
+        state.shake = 6;
+        SFX.hurt();
+        addParticles(p.x, p.y, 12, ['#ff5c5c', '#ffd54a', '#ffffff'], 25, 70, 0.35, 2);
+        addFloatText(p.x, p.y - 14, '受創！', '#ff6b6b');
+        if (p.hp <= 0) endGame('守村英雄倒下了！');
+      }
+
+      function hurtPyre(dmg) {
+        state.pyre.hp = Math.max(0, state.pyre.hp - dmg);
+        state.pyre.hurtFlash = 0.2;
+        state.shake = Math.max(state.shake, 4);
+        SFX.hurt();
+        addParticles(state.pyre.x, state.pyre.y, 8, ['#61d94c', '#7c45a8', '#f57d22'], 15, 50, 0.35, 2);
+        if (state.pyre.hp <= 0) endGame('村莊聖火熄滅了！');
+      }
+
+      function openUpgradeMenu() {
+        gameState = 'upgrade';
+        SFX.waveClear();
+        el.upgradeTitle.textContent = `第 ${state.wave} 波守住了！揀一個聖火祝福`;
+
+        const pool = UPGRADES.filter((u) => (state.upgradeCounts[u.id] || 0) < u.max);
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        const choices = pool.slice(0, 3);
+
+        el.upgradeGrid.innerHTML = '';
+        choices.forEach((u) => {
+          const lv = (state.upgradeCounts[u.id] || 0) + 1;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'pixel-btn text-left rounded-md border border-amber-400/45 bg-[#1b1221] hover:bg-[#2a1a33] hover:border-amber-300 p-3 flex flex-col gap-1.5 transition';
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="text-xl leading-none">${u.icon}</span>
+              <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Lv.${lv}</span>
+            </div>
+            <div class="font-bold text-sm text-amber-100">${u.name}</div>
+            <div class="text-xs text-amber-100/75 leading-snug">${u.desc}</div>
+          `;
+          card.addEventListener('click', () => {
+            u.apply(state);
+            state.upgradeCounts[u.id] = lv;
+            SFX.upgrade();
+            renderUpgradeBadges();
+            el.upgradeOverlay.classList.add('hidden');
+            gameState = 'playing';
+            setupWave(state.wave + 1);
+          });
+          el.upgradeGrid.appendChild(card);
+        });
+
+        el.upgradeOverlay.classList.remove('hidden');
+      }
+
+      function renderUpgradeBadges() {
+        const entries = Object.entries(state.upgradeCounts);
+        if (entries.length === 0) {
+          el.activeUpgrades.innerHTML = '<span>提示：火牆適合封路、火焰噴射克制蝙蝠同骷髏群；油桶被火焰擊中即刻大爆炸！</span>';
+          return;
+        }
+        el.activeUpgrades.innerHTML = entries.map(([id, lv]) => {
+          const u = UPGRADES.find((x) => x.id === id);
+          return `<span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] font-medium">${u.icon} ${u.name} Lv.${lv}</span>`;
+        }).join('');
+      }
+
+      function bankEarnedGold() {
+        if (!state || state.earnedGold <= 0) return 0;
+        const g = state.earnedGold;
+        save.bankGold += g;
+        state.earnedGold = 0;
+        persistSave();
+        return g;
+      }
+
+      function endGame(reason) {
+        gameState = 'gameover';
+        SFX.gameOver();
+        const banked = bankEarnedGold();
+        el.bossHud.classList.add('hidden');
+        el.waveBanner.classList.add('hidden');
+        el.gameOverReason.textContent = reason;
+        el.finalScore.textContent = state.score.toLocaleString();
+        el.finalWave.textContent = state.wave;
+        el.finalKills.textContent = state.kills;
+        el.finalGold.textContent = `+${banked}`;
+
+        if (state.score > save.bestScore) {
+          save.bestScore = state.score;
+          persistSave();
+          el.newBestBadge.classList.remove('hidden');
+        } else {
+          el.newBestBadge.classList.add('hidden');
+        }
+        el.gameOverOverlay.classList.remove('hidden');
+      }
+
+      function startNewGame() {
+        ensureAudio();
+        state = createFreshState();
+        gameState = 'playing';
+        bgmStep = 0;
+        bgmAccum = 0;
+        el.startOverlay.classList.add('hidden');
+        el.upgradeOverlay.classList.add('hidden');
+        el.pauseOverlay.classList.add('hidden');
+        el.gameOverOverlay.classList.add('hidden');
+        el.bossHud.classList.add('hidden');
+        selectWeapon(0);
+        renderUpgradeBadges();
+        setupWave(1);
+        updateHud();
+      }
+
+      function returnToMenu(openShop = false) {
+        bankEarnedGold();
+        gameState = 'title';
+        el.pauseOverlay.classList.add('hidden');
+        el.gameOverOverlay.classList.add('hidden');
+        el.upgradeOverlay.classList.add('hidden');
+        el.bossHud.classList.add('hidden');
+        el.waveBanner.classList.add('hidden');
+        el.startOverlay.classList.remove('hidden');
+        switchMenuTab(openShop ? 'shop' : 'play');
+      }
+
+      function togglePause() {
+        if (gameState === 'playing') {
+          gameState = 'paused';
+          el.pauseOverlay.classList.remove('hidden');
+        } else if (gameState === 'paused') {
+          gameState = 'playing';
+          el.pauseOverlay.classList.add('hidden');
+        }
+      }
+
+      // =========================================================
+      // 14. UPDATE SIMULATION LOOP
+      // =========================================================
+      function update(dt) {
+        if (gameState !== 'playing' || !state) return;
+        state.time += dt;
+
+        if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 24);
+        if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 1.4);
+        if (state.lightningFlash > 0) state.lightningFlash = Math.max(0, state.lightningFlash - dt * 2.5);
+        if (state.pyre.hurtFlash > 0) state.pyre.hurtFlash = Math.max(0, state.pyre.hurtFlash - dt);
+
+        if (state.bannerTimer > 0) {
+          state.bannerTimer -= dt;
+          if (state.bannerTimer <= 0) el.waveBanner.classList.add('hidden');
+        }
+        if (state.comboTimer > 0) {
+          state.comboTimer -= dt;
+          if (state.comboTimer <= 0) state.combo = 0;
+        }
+
+        // Dynamic Weather: Rain & Random Lightning Strikes
+        if (state.weather.id === 'rain') {
+          for (const rd of state.rainDrops) {
+            rd.x -= 65 * dt;
+            rd.y += 230 * dt;
+            if (rd.y > H) { rd.y = -6; rd.x = Math.random() * (W + 40); }
+            if (rd.x < -10) rd.x = W + 10;
+          }
+          state.lightningTimer -= dt;
+          if (state.lightningTimer <= 0) {
+            state.lightningTimer = 3.2 + Math.random() * 2.5;
+            const lx = 50 + Math.random() * (W - 100);
+            const ly = 45 + Math.random() * (H - 90);
+            state.lightningStrikes.push({ x: lx, y: ly, warn: 1.05, struck: false, fade: 0.35 });
+          }
+        }
+
+        for (let i = state.lightningStrikes.length - 1; i >= 0; i--) {
+          const ls = state.lightningStrikes[i];
+          if (!ls.struck) {
+            ls.warn -= dt;
+            if (ls.warn <= 0) {
+              ls.struck = true;
+              state.lightningFlash = 0.55;
+              state.shake = Math.max(state.shake, 5);
+              SFX.lightning();
+              addParticles(ls.x, ls.y, 16, ['#ffffff', '#9be8ff', '#ffd54a'], 20, 85, 0.35, 2);
+              // Lightning zaps enemies AND player if inside strike circle!
+              for (const e of state.enemies) {
+                if (e.hp > 0 && Math.hypot(e.x - ls.x, e.y - ls.y) <= 26) {
+                  damageEnemy(e, 42 + state.wave * 6, true, false);
+                }
+              }
+              if (Math.hypot(state.player.x - ls.x, state.player.y - ls.y) <= 20) {
+                hurtPlayer(1);
+              }
+            }
+          } else {
+            ls.fade -= dt;
+            if (ls.fade <= 0) state.lightningStrikes.splice(i, 1);
+          }
+        }
+
+        // Ambient bonfire sparks
+        if (Math.random() < dt * 14) {
+          state.particles.push({
+            x: state.pyre.x + (Math.random() * 14 - 7),
+            y: state.pyre.y - 4 + (Math.random() * 6 - 3),
+            vx: (Math.random() - 0.5) * 14,
+            vy: -22 - Math.random() * 24,
+            life: 0.5 + Math.random() * 0.4,
+            maxLife: 0.9,
+            color: Math.random() > 0.4 ? '#ffd54a' : '#f57d22',
+            size: Math.random() > 0.7 ? 2 : 1
+          });
+        }
+
+        // --- Spawn Queue ---
+        if (state.spawnQueue.length > 0) {
+          state.spawnTimer -= dt;
+          if (state.spawnTimer <= 0) {
+            spawnEnemy(state.spawnQueue.shift());
+            state.spawnTimer = Math.max(0.3, 1.1 - state.wave * 0.055);
+          }
+        } else if (state.enemies.length === 0) {
+          state.waveClearDelay += dt;
+          if (state.waveClearDelay >= 0.85) {
+            openUpgradeMenu();
+            return;
+          }
+        }
+
+        // --- Player Movement ---
+        const p = state.player;
+        if (p.invuln > 0) p.invuln -= dt;
+
+        let mx = 0, my = 0;
+        if (keys['w'] || keys['arrowup']) my -= 1;
+        if (keys['s'] || keys['arrowdown']) my += 1;
+        if (keys['a'] || keys['arrowleft']) mx -= 1;
+        if (keys['d'] || keys['arrowright']) mx += 1;
+        if (pointer.touchActive) { mx = pointer.touchDx; my = pointer.touchDy; }
+
+        const mag = Math.hypot(mx, my);
+        if (mag > 0.05) {
+          const norm = mag > 1 ? 1 / mag : 1;
+          p.vx = mx * norm * p.speed;
+          p.vy = my * norm * p.speed;
+        } else {
+          p.vx *= 0.65;
+          p.vy *= 0.65;
+        }
+
+        p.x = Math.max(24, Math.min(W - 24, p.x + p.vx * dt));
+        p.y = Math.max(24, Math.min(H - 22, p.y + p.vy * dt));
+
+        const dPyre = Math.hypot(p.x - state.pyre.x, p.y - state.pyre.y);
+        if (dPyre < 18 && dPyre > 0.01) {
+          p.x = state.pyre.x + ((p.x - state.pyre.x) / dPyre) * 18;
+          p.y = state.pyre.y + ((p.y - state.pyre.y) / dPyre) * 18;
+        }
+
+        p.novaCharge = Math.min(100, p.novaCharge + dt * 3.2 * p.novaChargeBonus);
+
+        // --- Player Firing ---
+        p.fireCooldown -= dt;
+        const shouldFire = pointer.down || (autoFire && state.enemies.length > 0);
+        if (shouldFire && p.fireCooldown <= 0) {
+          fireCurrentWeapon();
+        }
+
+        // --- Orbiting Orbs ---
+        if (p.orbitOrbs > 0) {
+          p.orbitAngle += dt * 3.6;
+          for (let i = 0; i < p.orbitOrbs; i++) {
+            const ang = p.orbitAngle + (i / p.orbitOrbs) * Math.PI * 2;
+            const ox = p.x + Math.cos(ang) * 26;
+            const oy = p.y + Math.sin(ang) * 22;
+            for (const e of state.enemies) {
+              if (e.hp > 0 && Math.hypot(e.x - ox, e.y - oy) < e.r + 7) {
+                if (!e.orbHitCd || e.orbHitCd <= 0) {
+                  damageEnemy(e, 9 + state.wave, true, false);
+                  e.orbHitCd = 0.36;
+                }
+              }
+            }
+          }
+        }
+
+        // --- Brazier Turrets ---
+        for (let i = state.turrets.length - 1; i >= 0; i--) {
+          const t = state.turrets[i];
+          t.fireCd -= dt;
+          if (t.fireCd <= 0 && state.enemies.length > 0) {
+            let target = null;
+            let best = t.range;
+            for (const e of state.enemies) {
+              const d = Math.hypot(e.x - t.x, e.y - t.y);
+              if (d < best) { best = d; target = e; }
+            }
+            if (target) {
+              const ang = Math.atan2(target.y - t.y, target.x - t.x);
+              state.bullets.push({
+                kind: 'spark',
+                x: t.x, y: t.y - 4,
+                vx: Math.cos(ang) * 205, vy: Math.sin(ang) * 205,
+                life: 0.9,
+                dmg: Math.round((10 + state.wave * 1.5) * p.turretBonus),
+                blastRadius: 0, pierce: 0, spin: 0
+              });
+              t.fireCd = 0.62;
+            }
+          }
+          if (t.hp <= 0) {
+            addParticles(t.x, t.y, 12, ['#8e99a8', '#f57d22'], 15, 55, 0.4, 2);
+            state.turrets.splice(i, 1);
+          }
+        }
+
+        // --- Oil Barrels (Trigger by Enemy or Player Fire) ---
+        for (let i = state.barrels.length - 1; i >= 0; i--) {
+          const br = state.barrels[i];
+          if (br.armed > 0) { br.armed -= dt; continue; }
+          let boom = false;
+          for (const e of state.enemies) {
+            if (e.hp > 0 && Math.hypot(e.x - br.x, e.y - br.y) < e.r + 12) {
+              boom = true; break;
+            }
+          }
+          if (!boom) {
+            for (const b of state.bullets) {
+              if (Math.hypot(b.x - br.x, b.y - br.y) < 10) {
+                boom = true; break;
+              }
+            }
+          }
+          if (boom) {
+            detonateBarrel(br);
+            state.barrels.splice(i, 1);
+          }
+        }
+
+        // --- Ground Fire Walls ---
+        for (let i = state.fireWalls.length - 1; i >= 0; i--) {
+          const fw = state.fireWalls[i];
+          fw.life -= dt;
+          fw.tick += dt;
+          if (Math.random() < dt * 16) {
+            const a = Math.random() * Math.PI * 2;
+            const rr = Math.random() * fw.r;
+            state.particles.push({
+              x: fw.x + Math.cos(a) * rr,
+              y: fw.y + Math.sin(a) * rr * 0.72,
+              vx: (Math.random() - 0.5) * 10, vy: -18 - Math.random() * 14,
+              life: 0.25, maxLife: 0.25,
+              color: Math.random() > 0.45 ? '#ffd54a' : '#f57d22', size: 2
+            });
+          }
+          if (fw.tick >= 0.32) {
+            fw.tick = 0;
+            const wallDmg = Math.max(5, p.burnDps * 0.75);
+            for (const e of state.enemies) {
+              if (e.hp > 0 && Math.hypot((e.x - fw.x), (e.y - fw.y) * 1.25) <= fw.r + e.r) {
+                damageEnemy(e, wallDmg, true, true);
+              }
+            }
+          }
+          if (fw.life <= 0) state.fireWalls.splice(i, 1);
+        }
+
+        // --- Player Bullets ---
+        for (let i = state.bullets.length - 1; i >= 0; i--) {
+          const b = state.bullets[i];
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.life -= dt;
+          if (b.spin !== undefined) b.spin += dt * 16;
+
+          if (b.kind !== 'flame' && Math.random() < 0.45) {
+            state.particles.push({
+              x: b.x, y: b.y,
+              vx: (Math.random() - 0.5) * 16, vy: (Math.random() - 0.5) * 16,
+              life: 0.15, maxLife: 0.15,
+              color: Math.random() > 0.5 ? '#ffd54a' : '#f57d22', size: 2
+            });
+          }
+
+          let remove = false;
+          for (const e of state.enemies) {
+            if (e.hp <= 0) continue;
+            if (b.hitSet && b.hitSet.has(e)) continue;
+            if (Math.hypot(b.x - e.x, b.y - e.y) <= e.r + (b.kind === 'flame' ? 7 : 5)) {
+              damageEnemy(e, b.dmg, true, b.kind === 'flame');
+              if (b.kind === 'wallbomb') {
+                state.fireWalls.push({ x: b.x, y: b.y, r: b.wallRadius, life: 4.2, tick: 0.28 });
+                addParticles(b.x, b.y, 12, ['#ffd54a', '#f57d22', '#d93829'], 18, 65, 0.35, 2);
+                remove = true;
+                break;
+              }
+              if (b.blastRadius > 0) {
+                state.novaWaves.push({ x: b.x, y: b.y, r: 3, maxR: b.blastRadius, color: '#f57d22', alpha: 0.65 });
+                addParticles(b.x, b.y, 8, ['#fff4a8', '#f57d22', '#d93829'], 20, 70, 0.28, 2);
+                for (const other of state.enemies) {
+                  if (other !== e && other.hp > 0 && Math.hypot(other.x - b.x, other.y - b.y) <= b.blastRadius) {
+                    damageEnemy(other, b.dmg * 0.55, true, true);
+                  }
+                }
+              }
+              if (b.pierce > 0) {
+                b.pierce -= 1;
+                if (b.hitSet) b.hitSet.add(e);
+              } else {
+                remove = true;
+                break;
+              }
+            }
+          }
+
+          if (!remove && b.kind === 'wallbomb' && b.life <= 0) {
+            state.fireWalls.push({ x: b.x, y: b.y, r: b.wallRadius, life: 4.2, tick: 0.28 });
+            addParticles(b.x, b.y, 10, ['#ffd54a', '#f57d22'], 15, 55, 0.3, 2);
+            remove = true;
+          }
+
+          if (remove || b.life <= 0 || b.x < -12 || b.x > W + 12 || b.y < -12 || b.y > H + 12) {
+            state.bullets.splice(i, 1);
+          }
+        }
+
+        // --- Poison Puddles ---
+        for (let i = state.puddles.length - 1; i >= 0; i--) {
+          const pd = state.puddles[i];
+          pd.life -= dt;
+          if (Math.hypot(p.x - pd.x, p.y - pd.y) < pd.r + 3) hurtPlayer(1);
+          if (pd.life <= 0) state.puddles.splice(i, 1);
+        }
+
+        // --- Enemies ---
+        let activeBoss = null;
+        for (let i = state.enemies.length - 1; i >= 0; i--) {
+          const e = state.enemies[i];
+          if (e.hp <= 0) { state.enemies.splice(i, 1); continue; }
+          if (e.isBoss) activeBoss = e;
+          if (e.flashTimer > 0) e.flashTimer -= dt;
+          if (e.orbHitCd > 0) e.orbHitCd -= dt;
+
+          const distToPyre = Math.hypot(state.pyre.x - e.x, state.pyre.y - e.y);
+          if (distToPyre <= state.pyre.auraRadius) e.burnTimer = Math.max(e.burnTimer, 1.2);
+
+          if (e.burnTimer > 0) {
+            e.burnTimer -= dt;
+            e.burnTick += dt;
+            if (Math.random() < dt * 14) {
+              state.particles.push({
+                x: e.x + (Math.random() * 10 - 5), y: e.y + (Math.random() * 8 - 6),
+                vx: (Math.random() - 0.5) * 14, vy: -22 - Math.random() * 16,
+                life: 0.24, maxLife: 0.24,
+                color: Math.random() > 0.45 ? '#ffd54a' : '#f57d22', size: 2
+              });
+            }
+            if (e.burnTick >= 0.45) {
+              e.burnTick = 0;
+              damageEnemy(e, p.burnDps * 0.45, false, true);
+              if (e.hp <= 0) { state.enemies.splice(i, 1); continue; }
+            }
+          }
+
+          let tx = state.pyre.x, ty = state.pyre.y;
+          const distToPlayer = Math.hypot(p.x - e.x, p.y - e.y);
+          if (e.target === 'player' || (e.target === 'mixed' && distToPlayer < distToPyre * 0.85)) {
+            tx = p.x; ty = p.y;
+          }
+
+          const ang = Math.atan2(ty - e.y, tx - e.x);
+          e.facing = Math.cos(ang) >= 0 ? 1 : -1;
+
+          let moveSpd = e.speed;
+          let sway = 0;
+          if (e.type === 'witch' || e.type === 'bat' || e.type === 'mist') {
+            sway = Math.sin(state.time * 4.2 + e.wobblePhase) * 0.55;
+          }
+          if ((e.type === 'witch' || e.type === 'necro') && distToPyre < 88 && distToPlayer < 96) {
+            moveSpd *= 0.6;
+            sway += 1.05;
+          }
+
+          e.vx = Math.cos(ang + sway) * moveSpd;
+          e.vy = Math.sin(ang + sway) * moveSpd;
+          e.x += e.vx * dt;
+          e.y += e.vy * dt;
+
+          // Special Attacks
+          e.shootTimer -= dt;
+          if (e.shootTimer <= 0 && e.shootCd < 50) {
+            e.shootTimer = e.shootCd;
+            if (e.type === 'witch' || e.type === 'mist') {
+              const sAng = Math.atan2(ty - e.y, tx - e.x);
+              state.enemyBullets.push({
+                x: e.x, y: e.y,
+                vx: Math.cos(sAng) * (e.type === 'mist' ? 105 : 90),
+                vy: Math.sin(sAng) * (e.type === 'mist' ? 105 : 90),
+                r: 3.5, color: e.type === 'mist' ? '#5cd6e8' : '#61d94c', life: 3.2
+              });
+            } else if (e.type === 'hag') {
+              state.puddles.push({ x: e.x, y: e.y + 4, r: 14, life: 4.5 });
+              addParticles(e.x, e.y, 6, ['#61d94c', '#2b7a38'], 8, 28, 0.35, 2);
+            } else if (e.type === 'necro') {
+              if (state.enemies.length < 22) {
+                spawnEnemy('skel', { x: e.x + (Math.random() * 16 - 8), y: e.y + (Math.random() * 16 - 8) });
+                addParticles(e.x, e.y, 8, ['#d8dce3', '#7c45a8'], 15, 45, 0.35, 2);
+              }
+            } else if (e.type === 'boss') {
+              const bolts = 8;
+              const base = state.time * 1.4;
+              for (let k = 0; k < bolts; k++) {
+                const bAng = base + (k / bolts) * Math.PI * 2;
+                state.enemyBullets.push({
+                  x: e.x, y: e.y, vx: Math.cos(bAng) * 86, vy: Math.sin(bAng) * 86,
+                  r: 4, color: '#e03e6b', life: 3.6
+                });
+              }
+            } else if (e.type === 'lord') {
+              const bolts = 10;
+              const base = state.time * 2.1;
+              for (let k = 0; k < bolts; k++) {
+                const bAng = base + (k / bolts) * Math.PI * 2;
+                state.enemyBullets.push({
+                  x: e.x, y: e.y, vx: Math.cos(bAng) * 95, vy: Math.sin(bAng) * 95,
+                  r: 4, color: '#ff5233', life: 3.8
+                });
+              }
+            }
+          }
+
+          // Boss teleport & summons
+          if (e.isBoss) {
+            e.teleportTimer -= dt;
+            if (e.teleportTimer <= 0) {
+              e.teleportTimer = e.type === 'lord' ? 4.8 : 5.5;
+              addParticles(e.x, e.y, 16, ['#e03e6b', '#7c45a8', '#ffffff'], 20, 70, 0.45, 2);
+              const tAng = Math.random() * Math.PI * 2;
+              e.x = Math.max(40, Math.min(W - 40, PYRE_X + Math.cos(tAng) * 115));
+              e.y = Math.max(40, Math.min(H - 40, PYRE_Y + Math.sin(tAng) * 85));
+              addParticles(e.x, e.y, 16, ['#e03e6b', '#7c45a8'], 20, 70, 0.45, 2);
+              if (state.enemies.length < 18) {
+                if (e.type === 'lord') {
+                  spawnEnemy('skel', { x: e.x - 14, y: e.y });
+                  spawnEnemy('mist', { x: e.x + 14, y: e.y });
+                } else {
+                  spawnEnemy('bat');
+                  spawnEnemy('bat');
+                }
+              }
+            }
+          }
+
+          // Contact with Turrets
+          for (const t of state.turrets) {
+            if (Math.hypot(t.x - e.x, t.y - e.y) < e.r + 8) {
+              t.hp -= 22 * dt;
+            }
+          }
+
+          // Contact with Player
+          if (Math.hypot(p.x - e.x, p.y - e.y) < e.r + 6) {
+            hurtPlayer(1);
+            const kAng = Math.atan2(e.y - p.y, e.x - p.x);
+            e.x += Math.cos(kAng) * 16;
+            e.y += Math.sin(kAng) * 16;
+          }
+
+          // Contact with Sacred Pyre
+          if (Math.hypot(state.pyre.x - e.x, state.pyre.y - e.y) < e.r + 14) {
+            hurtPyre(e.isBoss ? 14 : (e.type === 'hag' ? 11 : 7));
+            if (e.isBoss) {
+              const kAng = Math.atan2(e.y - state.pyre.y, e.x - state.pyre.x);
+              e.x += Math.cos(kAng) * 48;
+              e.y += Math.sin(kAng) * 48;
+            } else {
+              addParticles(e.x, e.y, 12, ['#61d94c', '#f57d22', '#ffd54a'], 20, 65, 0.4, 2);
+              state.enemies.splice(i, 1);
+            }
+          }
+        }
+
+        // Tick Chiptune BGM
+        tickBgm(dt, !!activeBoss);
+
+        // Boss HUD
+        if (activeBoss) {
+          el.bossHud.classList.remove('hidden');
+          el.bossName.textContent = activeBoss.bossTitle;
+          el.bossHpBar.style.width = `${Math.max(0, (activeBoss.hp / activeBoss.maxHp) * 100)}%`;
+          el.bossHpNum.textContent = `${Math.ceil(activeBoss.hp)} / ${activeBoss.maxHp}`;
+        } else {
+          el.bossHud.classList.add('hidden');
+        }
+
+        // --- Enemy Bullets ---
+        for (let i = state.enemyBullets.length - 1; i >= 0; i--) {
+          const eb = state.enemyBullets[i];
+          eb.x += eb.vx * dt;
+          eb.y += eb.vy * dt;
+          eb.life -= dt;
+
+          if (Math.hypot(eb.x - p.x, eb.y - p.y) < eb.r + 5) {
+            hurtPlayer(1);
+            state.enemyBullets.splice(i, 1);
+            continue;
+          }
+          if (Math.hypot(eb.x - state.pyre.x, eb.y - state.pyre.y) < eb.r + 13) {
+            hurtPyre(5);
+            state.enemyBullets.splice(i, 1);
+            continue;
+          }
+          if (eb.life <= 0 || eb.x < -12 || eb.x > W + 12 || eb.y < -12 || eb.y > H + 12) {
+            state.enemyBullets.splice(i, 1);
+          }
+        }
+
+        // --- Pickups (Embers & Bonus Gold Coins) ---
+        for (let i = state.pickups.length - 1; i >= 0; i--) {
+          const pk = state.pickups[i];
+          pk.life -= dt;
+          pk.bob += dt * 6;
+          const d = Math.hypot(p.x - pk.x, p.y - pk.y);
+          if (d < 48 && d > 1) {
+            pk.x += ((p.x - pk.x) / d) * 120 * dt;
+            pk.y += ((p.y - pk.y) / d) * 120 * dt;
+          }
+          if (d < 13) {
+            SFX.pickup();
+            if (pk.kind === 'coin') {
+              const g = Math.round(12 * state.goldMult);
+              state.runGold += g;
+              state.earnedGold += g;
+              addFloatText(pk.x, pk.y - 8, `+🪙${g}`, '#ffe866');
+              addParticles(pk.x, pk.y, 7, ['#ffd54a', '#fff4a8'], 14, 46, 0.28, 2);
+            } else {
+              state.pyre.hp = Math.min(state.pyre.maxHp, state.pyre.hp + 8);
+              p.novaCharge = Math.min(100, p.novaCharge + 14);
+              state.score += 50;
+              addFloatText(pk.x, pk.y - 8, '+聖火 +能量', '#ffe47a');
+              addParticles(pk.x, pk.y, 8, ['#ffd54a', '#f57d22'], 15, 50, 0.3, 2);
+            }
+            state.pickups.splice(i, 1);
+            continue;
+          }
+          if (pk.life <= 0) state.pickups.splice(i, 1);
+        }
+
+        // --- Shockwaves, Particles & Float Texts ---
+        for (let i = state.novaWaves.length - 1; i >= 0; i--) {
+          const wv = state.novaWaves[i];
+          wv.r += (wv.maxR - wv.r) * Math.min(1, dt * 11) + 45 * dt;
+          wv.alpha -= dt * 2.2;
+          if (wv.alpha <= 0 || wv.r >= wv.maxR) state.novaWaves.splice(i, 1);
+        }
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+          if (pt.life <= 0) state.particles.splice(i, 1);
+        }
+        for (let i = state.floatTexts.length - 1; i >= 0; i--) {
+          const ft = state.floatTexts[i];
+          ft.y += ft.vy * dt; ft.life -= dt;
+          if (ft.life <= 0) state.floatTexts.splice(i, 1);
+        }
+
+        updateHud();
+      }
+
+      function updateHud() {
+        if (!state) return;
+        const pyrePct = Math.ceil((state.pyre.hp / state.pyre.maxHp) * 100);
+        el.pyrePct.textContent = `${pyrePct}%`;
+        el.pyreBar.style.width = `${pyrePct}%`;
+
+        el.hpText.textContent = `${state.player.hp} / ${state.player.maxHp}`;
+        el.hpHearts.textContent = '❤️'.repeat(state.player.hp) + '🖤'.repeat(Math.max(0, state.player.maxHp - state.player.hp));
+
+        const novaPct = Math.floor(state.player.novaCharge);
+        el.novaPct.textContent = novaPct >= 100 ? '就緒！' : `${novaPct}%`;
+        el.novaBar.style.width = `${novaPct}%`;
+        el.btnNova.disabled = novaPct < 100 || gameState !== 'playing';
+
+        el.waveText.textContent = `第 ${state.wave} 波`;
+        el.remainText.textContent = `剩餘 ${state.enemies.length + state.spawnQueue.length}`;
+        el.runGoldText.textContent = `🪙 ${state.runGold}`;
+        el.scoreText.textContent = state.score.toLocaleString();
+
+        const tCost = getTurretCost();
+        const bCost = getBarrelCost();
+        el.turretCostLabel.textContent = `🪙${tCost}`;
+        el.barrelCostLabel.textContent = `🪙${bCost}`;
+        el.btnBuildTurret.disabled = gameState !== 'playing' || state.runGold < tCost || state.turrets.length >= state.player.maxTurrets;
+        el.btnBuildBarrel.disabled = gameState !== 'playing' || state.runGold < bCost || state.barrels.length >= 6;
+      }
+
+      // =========================================================
+      // 15. RENDER PIPELINE
+      // =========================================================
+      function drawBonfire(t) {
+        const bx = state.pyre.x, by = state.pyre.y;
+        const hpRatio = Math.max(0.25, state.pyre.hp / state.pyre.maxHp);
+
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 165, 50, ${0.14 + Math.sin(t * 5) * 0.05})`;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(bx, by, state.pyre.auraRadius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        const glowR = (58 + Math.sin(t * 11) * 4) * (0.65 + hpRatio * 0.45);
+        const grad = ctx.createRadialGradient(bx, by, 4, bx, by, glowR);
+        grad.addColorStop(0, `rgba(255, 196, 75, ${0.38 * hpRatio})`);
+        grad.addColorStop(0.5, `rgba(235, 92, 26, ${0.18 * hpRatio})`);
+        grad.addColorStop(1, 'rgba(235, 92, 26, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(bx, by, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#2e1810'; ctx.fillRect(bx - 10, by + 2, 20, 4);
+        ctx.fillStyle = '#5c311c'; ctx.fillRect(bx - 8, by + 1, 16, 3);
+        ctx.fillStyle = '#3b1f13'; ctx.fillRect(bx - 6, by + 4, 12, 3);
+
+        const f = Math.floor(t * 10) % 3;
+        const fh = Math.round(14 * (0.65 + hpRatio * 0.55));
+        if (state.pyre.hurtFlash > 0) {
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(bx - 8, by - fh, 16, fh + 2); return;
+        }
+        ctx.fillStyle = '#d93829';
+        ctx.fillRect(bx - 7, by - Math.round(fh * 0.65), 14, Math.round(fh * 0.75));
+        ctx.fillRect(bx - 5 + (f === 1 ? 1 : 0), by - fh, 10, Math.round(fh * 0.6));
+        ctx.fillRect(bx - 2 + (f - 1), by - fh - 3, 4, 4);
+        ctx.fillStyle = '#f57d22';
+        ctx.fillRect(bx - 5, by - Math.round(fh * 0.55), 10, Math.round(fh * 0.6));
+        ctx.fillRect(bx - 3 + (f === 2 ? -1 : 0), by - Math.round(fh * 0.9), 6, Math.round(fh * 0.55));
+        ctx.fillStyle = '#ffd54a';
+        ctx.fillRect(bx - 3, by - Math.round(fh * 0.42), 6, Math.round(fh * 0.45));
+        ctx.fillStyle = '#fff9c4';
+        ctx.fillRect(bx - 1, by - Math.round(fh * 0.28), 2, Math.round(fh * 0.3));
+      }
+
+      function drawSpriteCentered(img, x, y, flipX = false, alpha = 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(Math.round(x), Math.round(y));
+        if (flipX) ctx.scale(-1, 1);
+        ctx.drawImage(img, -Math.round(img.width / 2), -Math.round(img.height / 2));
+        ctx.restore();
+      }
+
+      function render() {
+        const t = state ? state.time : performance.now() / 1000;
+        ctx.save();
+
+        if (state && state.shake > 0) {
+          ctx.translate(Math.round((Math.random() - 0.5) * state.shake), Math.round((Math.random() - 0.5) * state.shake));
+        }
+
+        ctx.drawImage(bgCanvas, 0, 0);
+
+        if (state && state.weather.id === 'blood') {
+          ctx.fillStyle = 'rgba(135, 14, 40, 0.16)';
+          ctx.fillRect(0, 0, W, H);
+        } else if (state && state.weather.id === 'rain') {
+          ctx.fillStyle = 'rgba(18, 34, 58, 0.18)';
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        if (!state) { ctx.restore(); return; }
+
+        // Poison puddles
+        for (const pd of state.puddles) {
+          ctx.fillStyle = 'rgba(54, 179, 64, 0.42)';
+          ctx.beginPath();
+          ctx.ellipse(Math.round(pd.x), Math.round(pd.y), pd.r, pd.r * 0.72, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(135, 245, 92, 0.55)';
+          ctx.fillRect(Math.round(pd.x - 4 + Math.sin(t * 6 + pd.x) * 3), Math.round(pd.y - 2), 3, 2);
+        }
+
+        // Ground Fire Walls
+        for (const fw of state.fireWalls) {
+          const pulse = Math.sin(t * 14 + fw.x) * 2;
+          ctx.fillStyle = 'rgba(217, 56, 41, 0.35)';
+          ctx.beginPath();
+          ctx.ellipse(Math.round(fw.x), Math.round(fw.y), fw.r + pulse, (fw.r + pulse) * 0.72, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255, 195, 65, 0.48)';
+          ctx.beginPath();
+          ctx.ellipse(Math.round(fw.x), Math.round(fw.y), fw.r * 0.58, fw.r * 0.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Lightning Strike Warning Circles & Bolts
+        for (const ls of state.lightningStrikes) {
+          if (!ls.struck) {
+            ctx.strokeStyle = Math.floor(t * 18) % 2 === 0 ? '#9be8ff' : '#ffffff';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(Math.round(ls.x), Math.round(ls.y), 22, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(155, 232, 255, 0.16)';
+            ctx.fill();
+          } else {
+            ctx.strokeStyle = `rgba(220, 248, 255, ${ls.fade / 0.35})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(ls.x + 12, 0);
+            ctx.lineTo(ls.x - 6, ls.y * 0.45);
+            ctx.lineTo(ls.x + 8, ls.y * 0.72);
+            ctx.lineTo(ls.x, ls.y);
+            ctx.stroke();
+          }
+        }
+
+        // Shockwaves
+        for (const wv of state.novaWaves) {
+          ctx.save();
+          ctx.strokeStyle = wv.color;
+          ctx.globalAlpha = Math.max(0, wv.alpha);
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(Math.round(wv.x), Math.round(wv.y), wv.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Sacred Bonfire
+        drawBonfire(t);
+
+        const animFrame = Math.floor(t * 7) % 2;
+
+        // Defense Structures: Brazier Turrets & Oil Barrels
+        for (const tur of state.turrets) {
+          const g = ctx.createRadialGradient(tur.x, tur.y, 2, tur.x, tur.y, 26);
+          g.addColorStop(0, 'rgba(255, 180, 60, 0.25)');
+          g.addColorStop(1, 'rgba(255, 120, 20, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(tur.x, tur.y, 26, 0, Math.PI * 2); ctx.fill();
+          drawSpriteCentered(SPRITES[`turret${animFrame}`], tur.x, tur.y);
+          if (tur.hp < tur.maxHp) {
+            ctx.fillStyle = '#120d16'; ctx.fillRect(Math.round(tur.x - 6), Math.round(tur.y - 9), 12, 3);
+            ctx.fillStyle = '#61d94c'; ctx.fillRect(Math.round(tur.x - 5), Math.round(tur.y - 8), Math.max(1, Math.round((tur.hp / tur.maxHp) * 10)), 1);
+          }
+        }
+        for (const br of state.barrels) {
+          drawSpriteCentered(SPRITES.barrel, br.x, br.y);
+        }
+
+        // Pickups
+        for (const pk of state.pickups) {
+          if (pk.life < 2 && Math.floor(t * 14) % 2 === 0) continue;
+          const by = pk.y + Math.sin(pk.bob) * 2;
+          ctx.fillStyle = 'rgba(0,0,0,0.4)';
+          ctx.fillRect(Math.round(pk.x - 3), Math.round(pk.y + 4), 6, 2);
+          drawSpriteCentered(pk.kind === 'coin' ? SPRITES.coin : SPRITES.ember, pk.x, by);
+        }
+
+        // Enemies
+        for (const e of state.enemies) {
+          let alpha = 1;
+          if (e.stealth && e.burnTimer <= 0 && e.flashTimer <= 0) {
+            alpha = 0.22 + Math.abs(Math.sin(t * 2.2 + e.stealthPhase)) * 0.68;
+          }
+          ctx.fillStyle = `rgba(0,0,0,${0.4 * alpha})`;
+          ctx.beginPath();
+          ctx.ellipse(Math.round(e.x), Math.round(e.y + e.r - 1), e.r * 0.85, e.r * 0.38, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const spKey = `${e.sprite}${animFrame}`;
+          const img = e.flashTimer > 0 ? SPRITES_FLASH[spKey] : SPRITES[spKey];
+          drawSpriteCentered(img, e.x, e.y, e.facing < 0, alpha);
+
+          if (e.burnTimer > 0) {
+            const fy = Math.round(e.y - e.r - 3 + Math.sin(t * 18 + e.x) * 1.5);
+            ctx.fillStyle = '#f57d22'; ctx.fillRect(Math.round(e.x - 3), fy, 6, 3);
+            ctx.fillStyle = '#ffd54a'; ctx.fillRect(Math.round(e.x - 1), fy - 1, 2, 3);
+          }
+          if (!e.isBoss && e.hp < e.maxHp) {
+            const bw = 14, bx = Math.round(e.x - bw / 2), by = Math.round(e.y - e.r - 6);
+            ctx.fillStyle = '#120d16'; ctx.fillRect(bx - 1, by - 1, bw + 2, 4);
+            ctx.fillStyle = '#d93829'; ctx.fillRect(bx, by, Math.max(1, Math.round((e.hp / e.maxHp) * bw)), 2);
+          }
+        }
+
+        // Player
+        const p = state.player;
+        const moving = Math.hypot(p.vx, p.vy) > 8;
+        const pFrame = moving ? (Math.floor(t * 9) % 2) : 0;
+        const blinkHide = p.invuln > 0 && Math.floor(t * 20) % 2 === 0;
+
+        const pGrad = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, 36);
+        pGrad.addColorStop(0, 'rgba(255, 185, 70, 0.26)');
+        pGrad.addColorStop(1, 'rgba(255, 140, 30, 0)');
+        ctx.fillStyle = pGrad;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 36, 0, Math.PI * 2); ctx.fill();
+
+        if (!blinkHide) {
+          ctx.fillStyle = 'rgba(0,0,0,0.45)';
+          ctx.beginPath(); ctx.ellipse(Math.round(p.x), Math.round(p.y + 6), 6, 3, 0, 0, Math.PI * 2); ctx.fill();
+          drawSpriteCentered(SPRITES[`${p.sprite}${pFrame}`], p.x, p.y, p.facing < 0);
+
+          // Held torch
+          const tx = Math.round(p.x + p.facing * 7), ty = Math.round(p.y - 1);
+          ctx.fillStyle = '#6e4228'; ctx.fillRect(tx, ty, 2, 5);
+          ctx.fillStyle = '#f57d22'; ctx.fillRect(tx - 1, ty - 3, 4, 3);
+          ctx.fillStyle = '#fff4a8'; ctx.fillRect(tx, ty - 4 + (Math.floor(t * 14) % 2), 2, 2);
+        }
+
+        // Orbiting orbs
+        for (let i = 0; i < p.orbitOrbs; i++) {
+          const ang = p.orbitAngle + (i / p.orbitOrbs) * Math.PI * 2;
+          const ox = Math.round(p.x + Math.cos(ang) * 26);
+          const oy = Math.round(p.y + Math.sin(ang) * 22);
+          ctx.fillStyle = '#d93829'; ctx.fillRect(ox - 3, oy - 3, 6, 6);
+          ctx.fillStyle = '#ffd54a'; ctx.fillRect(ox - 2, oy - 2, 4, 4);
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(ox - 1, oy - 1, 2, 2);
+        }
+
+        // Player Projectiles
+        for (const b of state.bullets) {
+          if (b.kind === 'flame') {
+            ctx.fillStyle = b.life > 0.22 ? '#ffd54a' : '#f57d22';
+            const sz = b.life > 0.2 ? 5 : 4;
+            ctx.fillRect(Math.round(b.x - sz / 2), Math.round(b.y - sz / 2), sz, sz);
+            ctx.fillStyle = '#fff9c4';
+            ctx.fillRect(Math.round(b.x - 1), Math.round(b.y - 1), 2, 2);
+          } else if (b.kind === 'wallbomb') {
+            ctx.fillStyle = '#120d16'; ctx.fillRect(Math.round(b.x - 4), Math.round(b.y - 4), 8, 8);
+            ctx.fillStyle = '#d93829'; ctx.fillRect(Math.round(b.x - 3), Math.round(b.y - 3), 6, 6);
+            ctx.fillStyle = '#ffd54a'; ctx.fillRect(Math.round(b.x - 1), Math.round(b.y - 1), 2, 2);
+          } else if (b.kind === 'spark') {
+            ctx.fillStyle = '#f57d22'; ctx.fillRect(Math.round(b.x - 2), Math.round(b.y - 2), 4, 4);
+            ctx.fillStyle = '#fff4a8'; ctx.fillRect(Math.round(b.x - 1), Math.round(b.y - 1), 2, 2);
+          } else {
+            ctx.save();
+            ctx.translate(Math.round(b.x), Math.round(b.y));
+            ctx.rotate(b.spin);
+            ctx.fillStyle = '#6e4228'; ctx.fillRect(-4, -1, 6, 2);
+            ctx.fillStyle = '#f57d22'; ctx.fillRect(1, -3, 4, 6);
+            ctx.fillStyle = '#fff4a8'; ctx.fillRect(2, -2, 2, 4);
+            ctx.restore();
+          }
+        }
+
+        // Enemy Bullets
+        for (const eb of state.enemyBullets) {
+          ctx.fillStyle = '#120d16'; ctx.fillRect(Math.round(eb.x - 3), Math.round(eb.y - 3), 7, 7);
+          ctx.fillStyle = eb.color; ctx.fillRect(Math.round(eb.x - 2), Math.round(eb.y - 2), 5, 5);
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(eb.x - 1), Math.round(eb.y - 1), 2, 2);
+        }
+
+        // Particles
+        for (const pt of state.particles) {
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+        }
+        ctx.globalAlpha = 1;
+
+        // Rain overlay
+        if (state.weather.id === 'rain') {
+          ctx.strokeStyle = 'rgba(155, 205, 245, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (const rd of state.rainDrops) {
+            ctx.moveTo(Math.round(rd.x), Math.round(rd.y));
+            ctx.lineTo(Math.round(rd.x - 2), Math.round(rd.y + rd.len));
+          }
+          ctx.stroke();
+        }
+
+        // Fog overlay (leaves bonfire & player visible)
+        if (state.weather.id === 'fog') {
+          const fog = ctx.createRadialGradient(PYRE_X, PYRE_Y, 62, PYRE_X, PYRE_Y, 235);
+          fog.addColorStop(0, 'rgba(165, 185, 200, 0.02)');
+          fog.addColorStop(0.65, 'rgba(140, 165, 185, 0.22)');
+          fog.addColorStop(1, 'rgba(95, 120, 145, 0.45)');
+          ctx.fillStyle = fog;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Floating Combat Numbers
+        ctx.font = 'bold 8px monospace';
+        ctx.textAlign = 'center';
+        for (const ft of state.floatTexts) {
+          ctx.globalAlpha = Math.min(1, ft.life * 2);
+          ctx.fillStyle = '#120d16'; ctx.fillText(ft.text, Math.round(ft.x) + 1, Math.round(ft.y) + 1);
+          ctx.fillStyle = ft.color; ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
+        }
+        ctx.globalAlpha = 1;
+
+        // Combo Badge
+        if (state.combo >= 3) {
+          ctx.fillStyle = 'rgba(18, 12, 24, 0.74)';
+          ctx.fillRect(8, 8, 76, 16);
+          ctx.strokeStyle = '#f57d22';
+          ctx.strokeRect(8.5, 8.5, 75, 15);
+          ctx.fillStyle = '#ffd54a';
+          ctx.font = 'bold 9px monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(`🔥 連擊 x${state.combo}`, 14, 19);
+        }
+
+        // Vignette & Screen Flashes
+        const vig = ctx.createRadialGradient(PYRE_X, PYRE_Y, 92, PYRE_X, PYRE_Y, 275);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, 'rgba(6,4,10,0.52)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+
+        if (state.flashAlpha > 0) {
+          ctx.fillStyle = `rgba(255, 224, 140, ${state.flashAlpha})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+        if (state.lightningFlash > 0) {
+          ctx.fillStyle = `rgba(215, 244, 255, ${state.lightningFlash})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================
+      // 16. MAIN LOOP & UI WIRING
+      // =========================================================
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      el.btnStart.addEventListener('click', startNewGame);
+      el.btnRestart.addEventListener('click', startNewGame);
+      el.btnGoShop.addEventListener('click', () => returnToMenu(true));
+      el.btnReturnMenuPause.addEventListener('click', () => returnToMenu(false));
+      el.btnResume.addEventListener('click', togglePause);
+      el.btnPause.addEventListener('click', () => {
+        if (gameState === 'playing' || gameState === 'paused') togglePause();
+      });
+      el.tabPlay.addEventListener('click', () => switchMenuTab('play'));
+      el.tabShop.addEventListener('click', () => switchMenuTab('shop'));
+      el.btnShopBack.addEventListener('click', () => switchMenuTab('play'));
+
+      el.btnWep0.addEventListener('click', () => selectWeapon(0));
+      el.btnWep1.addEventListener('click', () => selectWeapon(1));
+      el.btnWep2.addEventListener('click', () => selectWeapon(2));
+      el.btnBuildTurret.addEventListener('click', buildTurret);
+      el.btnBuildBarrel.addEventListener('click', buildBarrel);
+      el.btnNova.addEventListener('click', () => { if (gameState === 'playing') triggerNova(); });
+
+      el.btnAutoFire.addEventListener('click', () => {
+        autoFire = !autoFire;
+        el.autoFireLabel.textContent = autoFire ? '開' : '關';
+        el.autoFireLabel.className = autoFire ? 'font-bold text-amber-500' : 'font-bold text-[var(--muted-foreground)]';
+      });
+      el.btnBgm.addEventListener('click', () => {
+        bgmEnabled = !bgmEnabled;
+        el.bgmLabel.textContent = bgmEnabled ? '開' : '關';
+        el.bgmLabel.className = bgmEnabled ? 'font-bold text-amber-500' : 'font-bold text-[var(--muted-foreground)]';
+      });
+      el.btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        el.soundLabel.textContent = soundEnabled ? '開' : '關';
+      });
+      el.btnCrt.addEventListener('click', () => {
+        crtOn = !crtOn;
+        el.crtLabel.textContent = crtOn ? '開' : '關';
+        el.crtLayer.classList.toggle('hidden', !crtOn);
+      });
+
+      window.addEventListener('themechange', render);
+
+      persistSave();
+      renderClassCards();
+      renderShopCards();
+      state = createFreshState();
+      updateHud();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
