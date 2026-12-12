@@ -210,7 +210,7 @@
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] bg-black/35 border border-amber-500/20 rounded p-2 text-amber-100/80">
               <div><strong class="text-amber-300">移動：</strong>WASD / 方向鍵 / 觸控</div>
               <div><strong class="text-amber-300">切武器：</strong>數字 1 / 2 / 3 / 4</div>
-              <div><strong class="text-amber-300">起建築：</strong>Q 炮塔 · E 油桶</div>
+              <div><strong class="text-amber-300">起建築：</strong>Q 炮塔 · E 油桶 · F 鐘塔</div>
               <div><strong class="text-amber-300">大招：</strong>空白鍵 / 右鍵</div>
             </div>
 
@@ -321,6 +321,9 @@
         <button id="btnBuildBarrel" type="button" class="pixel-btn px-2.5 py-1.5 rounded border border-orange-500/40 bg-[var(--card)] hover:bg-[var(--secondary)] disabled:opacity-40 font-bold">
           [E] 🛢️ 燃燒油桶 <span id="barrelCostLabel" class="font-mono text-yellow-400">🪙25</span>
         </button>
+        <button id="btnBuildBell" type="button" class="pixel-btn px-2.5 py-1.5 rounded border border-cyan-400/40 bg-[var(--card)] hover:bg-[var(--secondary)] disabled:opacity-40 font-bold">
+          [F] 🔔 聖鐘塔 <span id="bellCostLabel" class="font-mono text-yellow-400">🪙55</span>
+        </button>
         <button id="btnNova" type="button" class="pixel-btn px-3 py-1.5 rounded bg-orange-600 hover:bg-orange-500 disabled:opacity-40 text-white font-bold">
           💥 烈焰爆發 [空白]
         </button>
@@ -330,7 +333,7 @@
     <!-- Active Wave Upgrades Strip -->
     <footer class="flex flex-wrap items-center justify-between gap-2 text-xs pt-0.5">
       <div id="activeUpgrades" class="flex flex-wrap items-center gap-1.5 text-[var(--muted-foreground)]">
-        <span>提示：火牆適合封路、火焰噴射克制蝙蝠同骷髏群；裂魂巫偶死後會裂出兩隻蝙蝠，唔好等佢行到聖火邊先殺；聖火弩可以穿透成排魔物！</span>
+        <span>提示：火牆適合封路、火焰噴射克制蝙蝠同骷髏群；裂魂巫偶死後會裂出兩隻蝙蝠，唔好等佢行到聖火邊先殺；聖火弩可以穿透成排魔物，聖鐘塔會減慢範圍內嘅魔物！</span>
       </div>
     </footer>
   </div>
@@ -411,8 +414,10 @@
         btnWep3: document.getElementById('btnWep3'),
         btnBuildTurret: document.getElementById('btnBuildTurret'),
         btnBuildBarrel: document.getElementById('btnBuildBarrel'),
+        btnBuildBell: document.getElementById('btnBuildBell'),
         turretCostLabel: document.getElementById('turretCostLabel'),
-        barrelCostLabel: document.getElementById('barrelCostLabel')
+        barrelCostLabel: document.getElementById('barrelCostLabel'),
+        bellCostLabel: document.getElementById('bellCostLabel')
       };
 
       // =========================================================
@@ -479,7 +484,7 @@
           tag: '重甲工匠',
           icon: '🛡️',
           sprite: 'smith',
-          desc: '初始生命 7 格、建造炮塔同油桶減價 30%，開局多送 25 金幣。',
+          desc: '初始生命 7 格、建造建築減價 30%，開局多送 25 金幣。',
           stats: { hp: 7, speed: 84, fireRateMult: 1.02, burnMult: 1.05, novaMult: 1.0, buildDiscount: 0.7, startOrbs: 0, startBonusGold: 25, comboBonus: 0 }
         }
       ];
@@ -577,6 +582,10 @@
         bolt() {
           playTone(640, 160, 0.11, 'triangle', 0.07);
           playNoise(0.06, 0.035, 1800);
+        },
+        bell() {
+          playTone(880, 660, 0.35, 'sine', 0.035);
+          playTone(1320, 990, 0.25, 'sine', 0.02, 0.02);
         },
         build() {
           playTone(330, 440, 0.07, 'square', 0.07, 0);
@@ -1129,6 +1138,34 @@
           '.kTTTTk.',
           'kkkkkkkk'
         ],
+        bell0: [
+          '....kk....',
+          '...kYYk...',
+          '..kYYYYk..',
+          '..kYyyYk..',
+          '..kYYYYk..',
+          '.kYYYYYYk.',
+          '.kkkYYkkk.',
+          '..kTTTTk..',
+          '..kT..Tk..',
+          '..kT..Tk..',
+          '.kTT..TTk.',
+          'kkkkkkkkkk'
+        ],
+        bell1: [
+          '....kk....',
+          '....kYYk..',
+          '...kYYYYk.',
+          '...kYyyYk.',
+          '...kYYYYk.',
+          '..kYYYYYYk',
+          '..kkkYYkkk',
+          '..kTTTTk..',
+          '..kT..Tk..',
+          '..kT..Tk..',
+          '.kTT..TTk.',
+          'kkkkkkkkkk'
+        ],
         barrel: [
           '..kkkk..',
           '.kbbbbk.',
@@ -1319,8 +1356,8 @@
         },
         {
           id: 'engineer', icon: '🗼', name: '聖火工匠',
-          desc: '火盆炮塔傷害 +40%、上限 +1，並送 35 金幣', max: 3,
-          apply: (s) => { s.player.turretBonus += 0.4; s.player.maxTurrets += 1; s.runGold += 35; s.earnedGold += 35; }
+          desc: '火盆炮塔傷害 +40%、炮塔同鐘塔上限 +1，並送 35 金幣', max: 3,
+          apply: (s) => { s.player.turretBonus += 0.4; s.player.maxTurrets += 1; s.player.maxBells += 1; s.runGold += 35; s.earnedGold += 35; }
         },
         {
           id: 'stoke', icon: '🪵', name: '添柴加火',
@@ -1428,10 +1465,12 @@
             novaChargeBonus: st.novaMult,
             buildDiscount: st.buildDiscount,
             turretBonus: 1.0,
-            maxTurrets: 4
+            maxTurrets: 4,
+            maxBells: 2
           },
           turrets: [],
           barrels: [],
+          bells: [],
           fireWalls: [],
           enemies: [],
           bullets: [],
@@ -1574,6 +1613,7 @@
           else if (k === '4') selectWeapon(3);
           else if (k === 'q') buildTurret();
           else if (k === 'e') buildBarrel();
+          else if (k === 'f') buildBell();
         }
         if ((k === 'p' || k === 'escape') && (gameState === 'playing' || gameState === 'paused')) {
           togglePause();
@@ -1637,7 +1677,7 @@
       });
 
       // =========================================================
-      // 11. DEFENSE STRUCTURES (TURRET & EXPLOSIVE OIL BARREL)
+      // 11. DEFENSE STRUCTURES (TURRET, OIL BARREL & BELL TOWER)
       // =========================================================
       function getTurretCost() {
         return Math.round(40 * (state ? state.player.buildDiscount : 1));
@@ -1645,6 +1685,10 @@
 
       function getBarrelCost() {
         return Math.round(25 * (state ? state.player.buildDiscount : 1));
+      }
+
+      function getBellCost() {
+        return Math.round(55 * (state ? state.player.buildDiscount : 1));
       }
 
       function buildTurret() {
@@ -1667,6 +1711,29 @@
         SFX.build();
         addParticles(px, py, 12, ['#ffd54a', '#f57d22', '#8e99a8'], 15, 50, 0.35, 2);
         addFloatText(px, py - 12, '🗼 建造火盆炮塔！', '#ffd54a');
+      }
+
+      function buildBell() {
+        if (gameState !== 'playing' || !state) return;
+        const cost = getBellCost();
+        if (state.runGold < cost) {
+          addFloatText(state.player.x, state.player.y - 12, '金幣唔夠！', '#ff8080');
+          return;
+        }
+        if (state.bells.length >= state.player.maxBells) {
+          addFloatText(state.player.x, state.player.y - 12, `鐘塔已達上限(${state.player.maxBells})`, '#ffd54a');
+          return;
+        }
+        state.runGold -= cost;
+        const px = Math.max(34, Math.min(W - 34, state.player.x));
+        const py = Math.max(38, Math.min(H - 30, state.player.y));
+        state.bells.push({
+          x: px, y: py, hp: 70, maxHp: 70, radius: 62, pulse: 0.4
+        });
+        SFX.build();
+        SFX.bell();
+        addParticles(px, py, 12, ['#fff4a8', '#ffd54a', '#5cd6e8'], 15, 50, 0.35, 2);
+        addFloatText(px, py - 14, '🔔 建造聖鐘塔！', '#9be8ff');
       }
 
       function buildBarrel() {
@@ -2116,7 +2183,7 @@
       function renderUpgradeBadges() {
         const entries = Object.entries(state.upgradeCounts);
         if (entries.length === 0) {
-          el.activeUpgrades.innerHTML = '<span>提示：火牆適合封路、火焰噴射克制蝙蝠同骷髏群；裂魂巫偶死後會裂出兩隻蝙蝠，唔好等佢行到聖火邊先殺；聖火弩可以穿透成排魔物！</span>';
+          el.activeUpgrades.innerHTML = '<span>提示：火牆適合封路、火焰噴射克制蝙蝠同骷髏群；裂魂巫偶死後會裂出兩隻蝙蝠，唔好等佢行到聖火邊先殺；聖火弩可以穿透成排魔物，聖鐘塔會減慢範圍內嘅魔物！</span>';
           return;
         }
         el.activeUpgrades.innerHTML = entries.map(([id, lv]) => {
@@ -2375,6 +2442,24 @@
           }
         }
 
+        // --- Bell Towers (slow aura) ---
+        for (let i = state.bells.length - 1; i >= 0; i--) {
+          const bell = state.bells[i];
+          bell.pulse -= dt;
+          if (bell.pulse <= 0) {
+            bell.pulse = 2.4;
+            if (state.enemies.some((e) => e.hp > 0 && Math.hypot(e.x - bell.x, e.y - bell.y) <= bell.radius)) {
+              state.novaWaves.push({ x: bell.x, y: bell.y, r: 6, maxR: bell.radius, color: '#5cd6e8', alpha: 0.45 });
+              SFX.bell();
+            }
+          }
+          if (bell.hp <= 0) {
+            addParticles(bell.x, bell.y, 16, ['#ffd54a', '#8e99a8', '#5cd6e8'], 15, 60, 0.45, 2);
+            addFloatText(bell.x, bell.y - 12, '🔔 聖鐘塔倒塌！', '#ff8080');
+            state.bells.splice(i, 1);
+          }
+        }
+
         // --- Oil Barrels (Trigger by Enemy or Player Fire) ---
         for (let i = state.barrels.length - 1; i >= 0; i--) {
           const br = state.barrels[i];
@@ -2543,6 +2628,15 @@
             sway += 1.05;
           }
 
+          let bellSlow = 1;
+          for (const bell of state.bells) {
+            if (Math.hypot(e.x - bell.x, e.y - bell.y) <= bell.radius) {
+              bellSlow = Math.min(bellSlow, e.isBoss ? 0.85 : 0.65);
+            }
+          }
+          e.slowed = bellSlow < 1;
+          moveSpd *= bellSlow;
+
           e.vx = Math.cos(ang + sway) * moveSpd;
           e.vy = Math.sin(ang + sway) * moveSpd;
           e.x += e.vx * dt;
@@ -2617,6 +2711,11 @@
           for (const t of state.turrets) {
             if (Math.hypot(t.x - e.x, t.y - e.y) < e.r + 8) {
               t.hp -= 22 * dt;
+            }
+          }
+          for (const bell of state.bells) {
+            if (Math.hypot(bell.x - e.x, bell.y - e.y) < e.r + 8) {
+              bell.hp -= 22 * dt;
             }
           }
 
@@ -2750,10 +2849,13 @@
 
         const tCost = getTurretCost();
         const bCost = getBarrelCost();
+        const bellCost = getBellCost();
         el.turretCostLabel.textContent = `🪙${tCost}`;
         el.barrelCostLabel.textContent = `🪙${bCost}`;
+        el.bellCostLabel.textContent = `🪙${bellCost}`;
         el.btnBuildTurret.disabled = gameState !== 'playing' || state.runGold < tCost || state.turrets.length >= state.player.maxTurrets;
         el.btnBuildBarrel.disabled = gameState !== 'playing' || state.runGold < bCost || state.barrels.length >= 6;
+        el.btnBuildBell.disabled = gameState !== 'playing' || state.runGold < bellCost || state.bells.length >= state.player.maxBells;
       }
 
       // =========================================================
@@ -2911,6 +3013,20 @@
         for (const br of state.barrels) {
           drawSpriteCentered(SPRITES.barrel, br.x, br.y);
         }
+        for (const bell of state.bells) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(92, 214, 232, 0.05)';
+          ctx.strokeStyle = 'rgba(92, 214, 232, 0.35)';
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.arc(bell.x, bell.y, bell.radius, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+          drawSpriteCentered(SPRITES[`bell${animFrame}`], bell.x, bell.y);
+          if (bell.hp < bell.maxHp) {
+            ctx.fillStyle = '#120d16'; ctx.fillRect(Math.round(bell.x - 6), Math.round(bell.y - 11), 12, 3);
+            ctx.fillStyle = '#5cd6e8'; ctx.fillRect(Math.round(bell.x - 5), Math.round(bell.y - 10), Math.max(1, Math.round((bell.hp / bell.maxHp) * 10)), 1);
+          }
+        }
 
         // Pickups
         for (const pk of state.pickups) {
@@ -2936,6 +3052,10 @@
           const img = e.flashTimer > 0 ? SPRITES_FLASH[spKey] : SPRITES[spKey];
           drawSpriteCentered(img, e.x, e.y, e.facing < 0, alpha);
 
+          if (e.slowed) {
+            ctx.fillStyle = '#5cd6e8';
+            ctx.fillRect(Math.round(e.x - 1), Math.round(e.y - e.r - 7), 3, 3);
+          }
           if (e.burnTimer > 0) {
             const fy = Math.round(e.y - e.r - 3 + Math.sin(t * 18 + e.x) * 1.5);
             ctx.fillStyle = '#f57d22'; ctx.fillRect(Math.round(e.x - 3), fy, 6, 3);
@@ -3125,6 +3245,7 @@
       el.btnWep3.addEventListener('click', () => selectWeapon(3));
       el.btnBuildTurret.addEventListener('click', buildTurret);
       el.btnBuildBarrel.addEventListener('click', buildBarrel);
+      el.btnBuildBell.addEventListener('click', buildBell);
       el.btnNova.addEventListener('click', () => { if (gameState === 'playing') triggerNova(); });
 
       function syncToggleLabels() {
