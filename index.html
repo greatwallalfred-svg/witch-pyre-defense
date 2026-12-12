@@ -424,7 +424,8 @@
               bestScore: Number(parsed.bestScore || 0),
               bankGold: Number(parsed.bankGold || 0),
               selectedClass: parsed.selectedClass || 'hunter',
-              shop: Object.assign({ dmg: 0, pyreHp: 0, hp: 0, greed: 0, startGold: 0 }, parsed.shop || {})
+              shop: Object.assign({ dmg: 0, pyreHp: 0, hp: 0, greed: 0, startGold: 0 }, parsed.shop || {}),
+              settings: Object.assign({ autoFire: true, bgm: true, sound: true, crt: true }, parsed.settings || {})
             };
           }
         } catch (_) {}
@@ -432,7 +433,8 @@
           bestScore: Number(localStorage.getItem('pyre_watch_best_v1') || 0),
           bankGold: 0,
           selectedClass: 'hunter',
-          shop: { dmg: 0, pyreHp: 0, hp: 0, greed: 0, startGold: 0 }
+          shop: { dmg: 0, pyreHp: 0, hp: 0, greed: 0, startGold: 0 },
+          settings: { autoFire: true, bgm: true, sound: true, crt: true }
         };
       }
 
@@ -495,8 +497,8 @@
       // 4. RETRO 8-BIT WEB AUDIO SYNTHESIZER + CHIPTUNE BGM
       // =========================================================
       let audioCtx = null;
-      let soundEnabled = true;
-      let bgmEnabled = true;
+      let soundEnabled = save.settings.sound !== false;
+      let bgmEnabled = save.settings.bgm !== false;
 
       function ensureAudio() {
         if (!soundEnabled && !bgmEnabled) return null;
@@ -1309,8 +1311,8 @@
       // =========================================================
       // 8. GAME STATE
       // =========================================================
-      let autoFire = true;
-      let crtOn = true;
+      let autoFire = save.settings.autoFire !== false;
+      let crtOn = save.settings.crt !== false;
       let gameState = 'title';
       let state = null;
 
@@ -3044,25 +3046,55 @@
       el.btnBuildBarrel.addEventListener('click', buildBarrel);
       el.btnNova.addEventListener('click', () => { if (gameState === 'playing') triggerNova(); });
 
-      el.btnAutoFire.addEventListener('click', () => {
-        autoFire = !autoFire;
+      function syncToggleLabels() {
         el.autoFireLabel.textContent = autoFire ? '開' : '關';
         el.autoFireLabel.className = autoFire ? 'font-bold text-amber-500' : 'font-bold text-[var(--muted-foreground)]';
+        el.bgmLabel.textContent = bgmEnabled ? '開' : '關';
+        el.bgmLabel.className = bgmEnabled ? 'font-bold text-amber-500' : 'font-bold text-[var(--muted-foreground)]';
+        el.soundLabel.textContent = soundEnabled ? '開' : '關';
+        el.crtLabel.textContent = crtOn ? '開' : '關';
+        el.crtLayer.classList.toggle('hidden', !crtOn);
+      }
+      function saveSettings() {
+        save.settings = { autoFire, bgm: bgmEnabled, sound: soundEnabled, crt: crtOn };
+        persistSave();
+      }
+      el.btnAutoFire.addEventListener('click', () => {
+        autoFire = !autoFire;
+        syncToggleLabels();
+        saveSettings();
       });
       el.btnBgm.addEventListener('click', () => {
         bgmEnabled = !bgmEnabled;
-        el.bgmLabel.textContent = bgmEnabled ? '開' : '關';
-        el.bgmLabel.className = bgmEnabled ? 'font-bold text-amber-500' : 'font-bold text-[var(--muted-foreground)]';
+        syncToggleLabels();
+        saveSettings();
       });
       el.btnSound.addEventListener('click', () => {
         soundEnabled = !soundEnabled;
-        el.soundLabel.textContent = soundEnabled ? '開' : '關';
+        syncToggleLabels();
+        saveSettings();
       });
       el.btnCrt.addEventListener('click', () => {
         crtOn = !crtOn;
-        el.crtLabel.textContent = crtOn ? '開' : '關';
-        el.crtLayer.classList.toggle('hidden', !crtOn);
+        syncToggleLabels();
+        saveSettings();
       });
+      syncToggleLabels();
+
+      // Auto-pause so a run is not lost when the tab is hidden or loses focus,
+      // and clear held inputs so nothing sticks on resume.
+      function autoPause() {
+        Object.keys(keys).forEach((k) => { keys[k] = false; });
+        pointer.down = false;
+        pointer.touchActive = false;
+        pointer.touchDx = 0;
+        pointer.touchDy = 0;
+        if (gameState === 'playing') togglePause();
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) autoPause();
+      });
+      window.addEventListener('blur', autoPause);
 
       window.addEventListener('themechange', render);
 
