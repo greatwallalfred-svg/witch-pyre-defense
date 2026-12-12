@@ -327,7 +327,7 @@
     <!-- Active Wave Upgrades Strip -->
     <footer class="flex flex-wrap items-center justify-between gap-2 text-xs pt-0.5">
       <div id="activeUpgrades" class="flex flex-wrap items-center gap-1.5 text-[var(--muted-foreground)]">
-        <span>提示：火牆適合封路、火焰噴射克制蝙蝠同骷髏群；油桶被火焰擊中即刻大爆炸！</span>
+        <span>提示：火牆適合封路、火焰噴射克制蝙蝠同骷髏群；裂魂巫偶死後會裂出兩隻蝙蝠，唔好等佢行到聖火邊先殺！</span>
       </div>
     </footer>
   </div>
@@ -996,6 +996,35 @@
           '...kttk...',
           '.kek...kek',
           '.kk.....kk'
+        ],
+        // Splitter Doll (splits into two bats on death)
+        doll0: [
+          '....kkkk....',
+          '...keeeek...',
+          '..kerkkrek..',
+          '..keekkeek..',
+          '...keeeek...',
+          '..kPPPPPPk..',
+          '.kPPpPPpPPk.',
+          '.kPpPPPPpPk.',
+          '..kPPPPPPk..',
+          '..kP.kk.Pk..',
+          '..kk....kk..',
+          '............'
+        ],
+        doll1: [
+          '....kkkk....',
+          '...keemeek..',
+          '..kemkkrek..',
+          '..keekkeek..',
+          '...keeeek...',
+          '.kkPPPPPPkk.',
+          'kPPpPPpPPPPk',
+          '.kPpPPPPpPk.',
+          '..kPPPPPPk..',
+          '...kP..Pk...',
+          '...kk..kk...',
+          '............'
         ],
         // Boss 1: Blood Moon Arch-Witch
         boss0: [
@@ -1703,6 +1732,7 @@
           else if (waveNum >= 2 && r < 0.44) q.push('mist');
           else if (waveNum >= 2 && r < 0.62) q.push('cat');
           else if (r < 0.82) q.push('witch');
+          else if (waveNum >= 4 && r < 0.90) q.push('doll');
           else q.push('bat');
         }
 
@@ -1723,7 +1753,7 @@
         state.waveClearDelay = 0;
       }
 
-      function spawnEnemy(type, customPos = null) {
+      function spawnEnemy(type, customPos = null, opts = {}) {
         let x = 0, y = 0;
         if (customPos) {
           x = customPos.x;
@@ -1747,6 +1777,7 @@
           mist:  { hp: Math.round(26 * scale), speed: 44, r: 8, score: 160, gold: 11, shootCd: 2.6, target: 'player',sprite: 'mist', stealth: true },
           necro: { hp: Math.round(46 * scale), speed: 25, r: 8, score: 210, gold: 15, shootCd: 3.6, target: 'pyre',  sprite: 'necro' },
           skel:  { hp: Math.round(16 * scale), speed: 38, r: 6, score: 50,  gold: 4, shootCd: 99,  target: 'pyre',  sprite: 'skel' },
+          doll:  { hp: Math.round(38 * scale), speed: 30, r: 8, score: 170, gold: 12, shootCd: 99,  target: 'pyre',  sprite: 'doll', splits: true },
           boss:  { hp: Math.round(260 * (1 + (state.wave / 3 - 1) * 0.5)), speed: 32, r: 13, score: 1200, gold: 65, shootCd: 1.8, target: 'mixed', sprite: 'boss', isBoss: true, bossTitle: '紅月大女巫 · 莫甘娜', teleportCd: 5.5 },
           lord:  { hp: Math.round(420 * (1 + (state.wave / 6 - 1) * 0.55)), speed: 30, r: 14, score: 2000, gold: 110, shootCd: 1.45, target: 'mixed', sprite: 'lord', isBoss: true, bossTitle: '煉獄魔女領主 · 緋紅女王', teleportCd: 4.8 }
         };
@@ -1761,6 +1792,8 @@
           isBoss: !!tpl.isBoss,
           bossTitle: tpl.bossTitle || '',
           stealth: !!tpl.stealth,
+          splits: !!tpl.splits,
+          graceTimer: opts.grace || 0,
           stealthPhase: Math.random() * 6,
           target: tpl.target,
           shootTimer: tpl.shootCd * (0.5 + Math.random() * 0.5),
@@ -1875,7 +1908,7 @@
       }
 
       function damageEnemy(e, amount, applyBurn = true, isBurnTick = false) {
-        if (e.hp <= 0) return;
+        if (e.hp <= 0 || e.graceTimer > 0) return;
         e.hp -= amount;
         e.flashTimer = 0.08;
         if (applyBurn) {
@@ -1925,6 +1958,16 @@
             if (other !== e && other.hp > 0 && Math.hypot(other.x - e.x, other.y - e.y) <= rad) {
               damageEnemy(other, chainDmg, true, true);
             }
+          }
+        }
+
+        // Splitter doll bursts into two bats; kill it away from the pyre.
+        if (e.splits) {
+          addParticles(e.x, e.y, 18, ['#e03e6b', '#7c45a8', '#d8dce3'], 25, 85, 0.5, 2);
+          addFloatText(e.x, e.y - 18, '🪆 裂魂！', '#ff99cc');
+          for (const dx of [-10, 10]) {
+            if (state.enemies.length >= 28) break;
+            spawnEnemy('bat', { x: e.x + dx, y: e.y - 4 }, { grace: 0.35 });
           }
         }
 
@@ -2046,7 +2089,7 @@
       function renderUpgradeBadges() {
         const entries = Object.entries(state.upgradeCounts);
         if (entries.length === 0) {
-          el.activeUpgrades.innerHTML = '<span>提示：火牆適合封路、火焰噴射克制蝙蝠同骷髏群；油桶被火焰擊中即刻大爆炸！</span>';
+          el.activeUpgrades.innerHTML = '<span>提示：火牆適合封路、火焰噴射克制蝙蝠同骷髏群；裂魂巫偶死後會裂出兩隻蝙蝠，唔好等佢行到聖火邊先殺！</span>';
           return;
         }
         el.activeUpgrades.innerHTML = entries.map(([id, lv]) => {
@@ -2431,6 +2474,7 @@
           if (e.isBoss) activeBoss = e;
           if (e.flashTimer > 0) e.flashTimer -= dt;
           if (e.orbHitCd > 0) e.orbHitCd -= dt;
+          if (e.graceTimer > 0) e.graceTimer -= dt;
 
           const distToPyre = Math.hypot(state.pyre.x - e.x, state.pyre.y - e.y);
           if (distToPyre <= state.pyre.auraRadius) e.burnTimer = Math.max(e.burnTimer, 1.2);
