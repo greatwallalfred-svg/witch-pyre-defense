@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>搞怪運動會 GitHub 版</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#cfe8ff; --surface:#ffffff; --surface-alt:#fff6e9; --text:#1d1a2e;
+    --dim:#5a5678; --accent:#e63a2e; --on-accent:#fff; --yellow:#ffc531;
+    --teal:#0e9594; --ink:#1d1a2e; --track:#f3e2c7; --track-line:rgba(29,26,46,.18);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#211d4e; --surface:#2e2a66; --surface-alt:#38317a; --text:#fff6e9;
+      --dim:#b9b4dd; --accent:#ff5a4e; --teal:#2ec4b6; --ink:#14122b;
+      --track:#453e8f; --track-line:rgba(255,246,233,.22);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--text);
+    font-family:"Noto Sans TC","PingFang TC","PingFang HK","Microsoft JhengHei",system-ui,sans-serif;
+    background-color:var(--bg);
+    background-image:radial-gradient(color-mix(in srgb, var(--text) 13%, transparent) 1.6px, transparent 1.7px);
+    background-size:22px 22px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,input{font:inherit}
+  button{cursor:pointer; color:inherit}
+  button:disabled{cursor:default}
+  .wrap{max-width:1080px;margin:0 auto;padding:14px 14px 40px}
+  .sticker{background:var(--surface);border:3px solid var(--ink);border-radius:var(--radius);box-shadow:4px 4px 0 var(--ink)}
+  .sticker-sm{background:var(--surface);border:2.5px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink)}
+  .btn-pop{
+    border:3px solid var(--ink);border-radius:999px;box-shadow:4px 4px 0 var(--ink);
+    font-weight:800;padding:10px 22px;min-height:44px;background:var(--surface);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .btn-pop:not(:disabled):active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+  .btn-pop:disabled{opacity:.45;box-shadow:2px 2px 0 var(--ink)}
+  .btn-red{background:var(--accent);color:var(--on-accent)}
+  .btn-yellow{background:var(--yellow);color:#1d1a2e}
+  .btn-teal{background:var(--teal);color:#fff}
+  .btn-big{font-size:1.15rem;padding:14px 34px}
+
+  /* masthead */
+  .masthead{display:flex;align-items:center;gap:12px;margin:6px 0 16px;flex-wrap:wrap}
+  .flag-badge{width:52px;height:52px;flex:0 0 auto;background:var(--accent);border:3px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center}
+  .masthead h1{margin:0;font-size:clamp(1.5rem,5vw,2.1rem);font-weight:900;letter-spacing:.02em;line-height:1.1}
+  .masthead .sub{margin:2px 0 0;color:var(--dim);font-weight:700;font-size:.92rem}
+  .gh-badge{margin-left:auto;background:var(--yellow);color:#1d1a2e;border:2.5px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);font-weight:900;padding:6px 14px;font-size:.88rem;white-space:nowrap}
+
+  h2{font-size:1.25rem;font-weight:900;margin:0 0 10px}
+  h3{font-size:1.05rem;font-weight:900;margin:0 0 8px}
+  .dim{color:var(--dim)}
+  .panel{padding:18px;margin-bottom:16px}
+  .panel-alt{background:var(--surface-alt)}
+
+  /* setup */
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chip{border:2.5px solid var(--ink);border-radius:999px;background:var(--surface);box-shadow:3px 3px 0 var(--ink);font-weight:800;padding:8px 16px;min-height:40px}
+  .chip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .seat-row{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:10px;flex-wrap:wrap}
+  .seat-dot{width:20px;height:20px;border-radius:50%;border:3px solid var(--ink);flex:0 0 auto}
+  .seat-row input[type="text"]{
+    flex:1 1 130px;min-width:110px;min-height:44px;border:2.5px solid var(--ink);border-radius:10px;
+    padding:8px 12px;background:var(--surface-alt);color:var(--text);font-weight:700;
+  }
+  .seg{display:flex;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden;box-shadow:3px 3px 0 var(--ink)}
+  .seg button{border:0;background:var(--surface);font-weight:800;padding:9px 16px;min-height:44px}
+  .seg button.on{background:var(--teal);color:#fff}
+  .seg button.on.bot-on{background:var(--yellow);color:#1d1a2e}
+  .icon-btn{width:44px;height:44px;border:2.5px solid var(--ink);border-radius:50%;background:var(--surface);box-shadow:3px 3px 0 var(--ink);font-weight:900;font-size:1.05rem;line-height:1}
+  .icon-btn:disabled{opacity:.4}
+  .setup-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px}
+  .msg{font-weight:800;color:var(--accent);min-height:1.4em}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 4px}
+  .step{padding:14px}
+  .step .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;border:2.5px solid var(--ink);font-weight:900;margin-bottom:8px}
+  .step p{margin:0;line-height:1.55;font-size:.95rem}
+  details.rules{margin-top:14px}
+  details.rules summary{font-weight:900;cursor:pointer;padding:10px 4px;min-height:44px}
+  details.rules .rules-body{line-height:1.7;font-size:.96rem;padding:0 4px 8px}
+  details.rules ul{margin:6px 0;padding-left:1.3em}
+  .score-table{border-collapse:collapse;margin:8px 0}
+  .score-table th,.score-table td{border:2px solid var(--ink);padding:5px 14px;text-align:center;background:var(--surface)}
+  .score-table th{background:var(--yellow);color:#1d1a2e}
+
+  /* in-game */
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .toolbar .spacer{flex:1}
+  .tool-btn{border:2.5px solid var(--ink);border-radius:999px;background:var(--surface);box-shadow:3px 3px 0 var(--ink);font-weight:800;padding:8px 16px;min-height:40px}
+  .scoreboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .score-chip{padding:10px 12px;position:relative;overflow:hidden}
+  .score-chip::before{content:"";position:absolute;inset:0 auto 0 0;width:8px;background:var(--seat)}
+  .score-chip.turn{outline:3px solid var(--yellow);outline-offset:1px}
+  .score-chip .who{display:flex;align-items:baseline;gap:6px;font-weight:900;padding-left:6px}
+  .score-chip .pts{margin-left:auto;font-size:1.35rem}
+  .score-chip .pts small{font-size:.72rem;color:var(--dim);font-weight:800}
+  .bot-tag{font-size:.7rem;background:var(--yellow);color:#1d1a2e;border:2px solid var(--ink);border-radius:999px;padding:1px 8px;font-weight:900}
+  .team-minis{display:flex;gap:2px;padding-left:6px;margin-top:4px;min-height:28px;align-items:center}
+  .team-minis .used{opacity:.32;filter:grayscale(1)}
+  .team-minis .none{color:var(--dim);font-size:.82rem;font-weight:700}
+  .banner{padding:14px 18px;margin-bottom:14px;background:var(--yellow);color:#1d1a2e;font-weight:900;font-size:1.08rem;line-height:1.5}
+  .banner.red{background:var(--accent);color:#fff}
+  .banner.teal{background:var(--teal);color:#fff}
+
+  .pool{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .athlete-card{
+    text-align:left;padding:14px 12px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;
+    background:var(--surface);border:3px solid var(--ink);border-radius:var(--radius);box-shadow:4px 4px 0 var(--ink);
+    transition:transform .08s ease, box-shadow .08s ease;width:100%;
+  }
+  button.athlete-card:not(:disabled):hover{transform:translate(-1px,-2px) rotate(-.5deg);box-shadow:6px 7px 0 var(--ink)}
+  button.athlete-card:not(:disabled):active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+  .athlete-card:disabled{opacity:.55}
+  .athlete-card .nm{font-weight:900;font-size:1.05rem}
+  .athlete-card .tt{color:var(--dim);font-weight:700;font-size:.82rem}
+  .athlete-card .pw{font-size:.88rem;line-height:1.5;text-align:center;margin-top:6px}
+  .athlete-card .stars{color:var(--accent);letter-spacing:2px;font-size:.85rem;margin-top:4px}
+  .athlete-card .tag{margin-top:6px;font-size:.75rem;font-weight:900;background:var(--ink);color:var(--surface-alt);border-radius:999px;padding:2px 10px}
+
+  .teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+  .team-box{padding:12px 14px}
+  .team-box h3{display:flex;align-items:center;gap:8px}
+  .team-box ul{list-style:none;margin:0;padding:0}
+  .team-box li{display:flex;align-items:center;gap:8px;padding:3px 0;font-weight:700}
+  .team-box li.used{opacity:.4}
+  .team-box li .pw-sm{color:var(--dim);font-size:.8rem;font-weight:600}
+
+  .handoff{text-align:center;padding:34px 20px}
+  .handoff .big{font-size:clamp(1.4rem,5vw,2rem);font-weight:900;margin:0 0 8px}
+  .handoff p{color:var(--dim);font-weight:700;line-height:1.6}
+
+  /* race track */
+  .race-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .race-head h2{margin:0}
+  .legend{color:var(--dim);font-weight:700;font-size:.86rem}
+  .lane{padding:10px 14px 12px;margin-bottom:10px}
+  .lane.active{outline:3px solid var(--yellow);outline-offset:1px}
+  .lane-label{display:flex;align-items:center;gap:9px;font-weight:900;flex-wrap:wrap}
+  .lane-label .owner{color:var(--dim);font-weight:800;font-size:.88rem}
+  .lane-label .pos{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--dim);font-weight:800}
+  .medal{font-size:.78rem;font-weight:900;border:2px solid var(--ink);border-radius:999px;padding:2px 10px}
+  .medal.gold{background:var(--yellow);color:#1d1a2e}
+  .medal.silver{background:#dfe3ea;color:#1d1a2e}
+  .trip-tag{background:var(--accent);color:#fff;font-size:.78rem;font-weight:900;border:2px solid var(--ink);border-radius:999px;padding:2px 10px}
+  .track{
+    position:relative;height:52px;margin-top:6px;border:3px solid var(--ink);border-radius:12px;
+    background-color:var(--track);
+    background-image:linear-gradient(90deg, transparent calc(100% - 1.5px), var(--track-line) calc(100% - 1.5px));
+    background-size:calc(100%/30) 100%;
+    overflow:hidden;
+  }
+  .track .finish-strip{
+    position:absolute;top:0;right:0;width:16px;height:100%;
+    background:repeating-conic-gradient(#1d1a2e 0% 25%, #fff 0% 50%) 0 0/16px 16px;
+    border-left:3px solid var(--ink);
+  }
+  .track .mark{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:1rem;font-weight:900;opacity:.85;pointer-events:none}
+  .track .mark.star{color:#d9930d}
+  .track .mark.rock{color:#6b6b7a}
+  .track .mark.arrow{color:var(--teal)}
+  .token{position:absolute;top:50%;transform:translate(-50%,-50%);transition:left .38s ease;z-index:2;filter:drop-shadow(2px 2px 0 rgba(20,18,43,.45))}
+  .token .ring{border:3px solid var(--seat);border-radius:50%;background:var(--surface);width:46px;height:46px;display:grid;place-items:center;overflow:hidden}
+  .token.bob .ring{animation:token-bob .7s ease-in-out infinite}
+  @keyframes token-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .token .tripped-svg{transform:rotate(78deg)}
+  .track-scale{display:flex;justify-content:space-between;color:var(--dim);font-weight:800;font-size:.8rem;margin-top:4px}
+
+  .roll-zone{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 18px;margin-bottom:14px}
+  .dice-row{display:flex;gap:8px;align-items:center;min-height:58px}
+  .dice-pop{animation:dice-pop .45s ease}
+  @keyframes dice-pop{0%{transform:rotate(-14deg) scale(.7)}60%{transform:rotate(8deg) scale(1.12)}100%{transform:rotate(0) scale(1)}}
+  .roll-zone .turn-text{font-weight:900;font-size:1.05rem;line-height:1.5}
+  .roll-zone .turn-text small{display:block;color:var(--dim);font-weight:700}
+
+  .log{padding:14px 18px}
+  .log h3{margin-bottom:6px}
+  .log-list{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:4px}
+  .log-line{display:flex;gap:9px;align-items:flex-start;line-height:1.55;font-size:.95rem}
+  .log-line .dot{flex:0 0 auto;width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);margin-top:6px;background:var(--surface-alt)}
+  .log-line.k-dice .dot{background:var(--yellow)}
+  .log-line.k-trip .dot,.log-line.k-skip .dot{background:var(--accent)}
+  .log-line.k-finish .dot,.log-line.k-points .dot{background:var(--teal)}
+  .log-line.k-power .dot{background:#8a4ac9}
+  .log-line.k-reveal .dot{background:var(--accent)}
+  .log-empty{color:var(--dim);font-weight:700}
+
+  .standings{list-style:none;margin:0;padding:0}
+  .standings li{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:10px;font-weight:900}
+  .standings .rank{font-size:1.3rem;min-width:2.2em}
+  .standings .pts{margin-left:auto;font-size:1.3rem}
+  .champion{text-align:center;padding:30px 20px;margin-bottom:16px;background:var(--yellow);color:#1d1a2e}
+  .champion .big{font-size:clamp(1.6rem,6vw,2.4rem);font-weight:900;margin:6px 0}
+  .btn-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+  footer{margin-top:26px;text-align:center;color:var(--dim);font-weight:700;font-size:.86rem;line-height:1.7}
+
+  @media (max-width:760px){
+    .pool{grid-template-columns:repeat(2,1fr)}
+    .steps{grid-template-columns:1fr}
+    .gh-badge{margin-left:0}
+    .scoreboard{grid-template-columns:repeat(2,1fr)}
+    .panel{padding:14px}
+    .roll-zone{gap:12px}
+    .btn-big{width:100%}
+    .setup-actions .btn-big{width:auto;flex:1}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .token.bob .ring,.dice-pop{animation:none}
+    .token{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="flag-badge" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 100 100"><rect x="18" y="8" width="7" height="84" rx="3" fill="#fff"/><g stroke="#1d1a2e" stroke-width="3"><rect x="25" y="12" width="58" height="40" fill="#fff"/><path d="M25 12h14.5v13.3H25zM54 12h14.5v13.3H54zM39.5 25.3H54v13.4H39.5zM68.5 25.3H83v13.4H68.5zM25 38.7h14.5V52H25zM54 38.7h14.5V52H54z" fill="#1d1a2e" stroke="none"/></g></svg>
+    </div>
+    <div>
+      <h1>搞怪運動會</h1>
+      <p class="sub">選秀揀怪選手 · 四場競速 · 能力連鎖大亂鬥</p>
+    </div>
+    <span class="gh-badge">GitHub 版 · 同機輪流 + 電腦玩家</span>
+  </header>
+  <main id="app"></main>
+  <footer>選手、名字同畫風為原創版本，玩法致敬桌遊《搞怪運動會》。<br>呢一版係單一檔案，唔使伺服器，放上 GitHub Pages 就有一條 link。</footer>
+</div>
+
+<script>
+"use strict";
+/* ================= 資料 ================= */
+/* [id, 名, 稱號, 能力, 評級, 身體色, 強調色, 形狀, 特徵, 眼數, 嘴] */
+var ATHLETES = [
+["spring-rabbit","彈簧兔","跳高冠軍","主動移動額外 +2 格。",4,"#F6C6D9","#E63A2E","tall","ears",2,"cat"],
+["stilt","竹竿先生","步幅穩定王","唔擲骰，每回合固定行 5 格。",4,"#F2D492","#2E7D5B","tall","hat",2,"flat"],
+["banana","滑倒蕉","皮滑專家","任何超越你嘅選手都會跌倒。",3,"#FFD93B","#8A6D1F","tall","leaf",2,"grin"],
+["octopus","黏黏章魚","吸盤高手","被超越時，立即向前黏 3 格。",3,"#B388EB","#5E3A96","round","none",2,"o"],
+["turtle","倒後鏡龜","慢工出細貨","擲出 1 或 2 時，改為行 6 格。",3,"#7FBF7F","#2E5B34","wide","glasses",2,"smile"],
+["fox","雙骰狐","運氣加倍","擲兩粒骰，取較大嗰粒。",4,"#F2994A","#9C4A12","round","ears",2,"grin"],
+["cat","幸運貓","九條命","擲出 1 時自動重擲。",3,"#F5F0E6","#E63A2E","round","ears",2,"cat"],
+["snail","慢熱蝸牛","後勁凌厲","如果你係最後一名，主動移動 +4 格。",3,"#A8D8B9","#E8873A","wide","antenna",2,"smile"],
+["ostrich","膽小鴕鳥","領先就腳軟","唔領先時主動移動 +2；領先緊就 -2。",4,"#D9C7B0","#7A5C3E","tall","mohawk",2,"o"],
+["rhino","推土機犀牛","開路先鋒","超越選手時，令佢後退 2 格。",4,"#A8B6C4","#4A5A6A","wide","horns",2,"flat"],
+["frog","彈床蛙","彈跳力驚人","停喺有其他選手嘅格時，彈前 3 格。",3,"#5FC46A","#1F6B2E","wide","none",2,"grin"],
+["penguin","磁石企鵝","吸力十足","主動移動後，如果前面 1–2 格有人，吸到佢嗰格。",3,"#3E4A6B","#FFC531","tall","beak",2,"flat"],
+["clown","交換門小丑","魔術師","擲出 1 時，同領先者交換位置。",3,"#FF8FA3","#2EC4B6","round","hat",2,"grin"],
+["owl","星星貓頭鷹","收藏家","星星格攞 2 分；令對手跌倒攞 1 分。",3,"#8A6BA8","#FFC531","round","glasses",2,"o"],
+["cheer","啦啦草泥馬","打氣專員","其他選手跌倒時，你向前 2 格。",4,"#F7E3C3","#E63A2E","tall","bow",2,"smile"],
+["hedgehog","復仇刺蝟","跌倒彈起","你跌倒時，立即向前彈 3 格。",3,"#B08968","#5C4033","round","mohawk",2,"flat"],
+["sailor","順風水手","乘風破浪","擲出雙數時，主動移動 +2 格。",3,"#7FC8E8","#1D4E7A","round","hat",2,"grin"],
+["kite","逆風風箏仔","越逆越勁","擲出單數時，主動移動 +2 格。",3,"#FFB3C7","#C2185B","square","bow",2,"smile"],
+["hippo","大胃王河馬","一啖吞","停喺得一位選手嘅格時，令佢後退 4 格兼跌倒。",4,"#C4A8D8","#6B4A8A","wide","ears",2,"grin"],
+["bubble","泡泡魚","滑不留手","其他選手停喺你嗰格時，會彈後 1 格。",3,"#A8E6E0","#1F7A72","round","fin",2,"o"],
+["rocket-chicken","起步火箭雞","起跑專家","第一下主動移動 +4 格。",3,"#FFF3D6","#E63A2E","round","mohawk",2,"o"],
+["hound","終點獵犬","聞到獎牌味","去到第 20 格或之後，主動移動 +2 格。",3,"#D8A86B","#7A4A1F","round","ears",2,"grin"],
+["alien","傳送門外星人","空間跳躍","擲出 6 時，額外傳送前 6 格。",4,"#8FE388","#2E7D32","tall","antenna",3,"flat"],
+["hypnotist","催眠師","瞓啦瞓啦","其他選手停喺你嗰格時會跌倒。",3,"#5B5BD6","#FFC531","tall","glasses",2,"smile"],
+["drummer","鼓手猩猩","節奏大師","擲出 6 時，所有對手後退 1 格。",3,"#6B6B7A","#E63A2E","wide","none",2,"grin"],
+["astronaut","重力靴太空人","穩如泰山","永遠唔會跌倒，主動移動 +1 格。",3,"#E8ECF5","#3E4A6B","round","antenna",2,"smile"],
+["collie","疾風邊牧","追風少年","主動移動超越任何人時，額外 +2 格。",4,"#4A4A55","#F5F0E6","round","ears",2,"grin"],
+["puppy","跟屁蟲小狗","黐身膏藥","主動移動後，追到前面最近選手嘅後一格（距離 4 格內）。",3,"#F2C894","#B06A2E","round","ears",2,"cat"],
+["parrot","模仿鸚鵡","學人講嘢","跟上一位選手擲出嘅點數行（無上一位就自己擲）。",3,"#4AC46A","#E63A2E","tall","beak",2,"o"],
+["hamster","金幣倉鼠","儲蓄專家","擲出 6 時攞 1 分。",2,"#F7D08A","#C47A1F","round","ears",2,"cat"]
+].map(function(r){return{id:r[0],name:r[1],title:r[2],power:r[3],rating:r[4],color:r[5],accent:r[6],shape:r[7],feature:r[8],eyes:r[9],mouth:r[10]};});
+var BY_ID={}; ATHLETES.forEach(function(a){BY_ID[a.id]=a;});
+var FINISH=30, GOLD=[3,4,6,8], SILVER=[1,2,3,4];
+var SEAT_COLORS=["#E63A2E","#2470C9","#2E9E5B","#E8873A","#8A4AC9","#0E9594"];
+var BOT_NAMES=["電腦·阿強","電腦·小芬","電腦·大舊","電腦·美玲","電腦·阿Dee"];
+var WILD={5:{kind:"star"},8:{kind:"arrow",delta:3},11:{kind:"rock"},14:{kind:"star"},17:{kind:"arrow",delta:-2},20:{kind:"star"},23:{kind:"rock"},26:{kind:"arrow",delta:2}};
+var TRACKS=["mild","wild","mild","wild"];
+function trackFor(i){return TRACKS[i]||"mild";}
+
+/* ================= 引擎（純邏輯，唔掂 DOM） ================= */
+var G=null;
+function shuffle(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function seatById(id){return G.seats.filter(function(s){return s.id===id;})[0];}
+function aName(id){return BY_ID[id]?BY_ID[id].name:id;}
+function rLabel(r){var s=seatById(r.seatId);return aName(r.athleteId)+"（"+(s?s.name:"?")+"）";}
+function snapshot(){var p={},t={};G.racers.forEach(function(r){p[r.seatId]=r.pos;t[r.seatId]=r.tripped;});return{positions:p,tripped:t};}
+function pushEvent(kind,text,extra){G.seq+=1;var e={seq:G.seq,kind:kind,text:text};if(extra)for(var k in extra)e[k]=extra[k];G.events.push(e);}
+function rotationFrom(starterId){var ids=G.seats.map(function(s){return s.id;});var i=Math.max(0,ids.indexOf(starterId));return ids.slice(i).concat(ids.slice(0,i));}
+function nextSeatAfter(id){var ids=G.seats.map(function(s){return s.id;});return ids[(ids.indexOf(id)+1)%ids.length];}
+
+function startGameWithSeats(config){
+  G={phase:"draft",seats:[],deck:[],draftRound:0,draftStarterSeatId:null,draftPool:[],draftOrder:[],draftPickIndex:0,
+     raceIndex:0,picks:{},racers:[],turnOrder:[],turnSeatId:null,nextStarterSeatId:null,lastRoll:null,
+     raceResults:[],winnerSeatIds:[],events:[],seq:0};
+  config.forEach(function(c,i){
+    G.seats.push({id:"s"+(i+1),name:c.name,isBot:!!c.isBot,color:SEAT_COLORS[i%SEAT_COLORS.length],score:0,team:[],used:[]});
+  });
+  G.deck=shuffle(ATHLETES.map(function(a){return a.id;}));
+  var starter=G.seats[Math.floor(Math.random()*G.seats.length)];
+  G.nextStarterSeatId=starter.id;
+  pushEvent("info","選秀開始！蛇形揀選手，每人揀 4 位，組成你嘅隊伍。");
+  setupDraftPool(starter.id);
+}
+function setupDraftPool(starterId){
+  var n=G.seats.length;
+  G.draftStarterSeatId=starterId;
+  G.draftPool=G.deck.splice(0,n*2);
+  var rot=rotationFrom(starterId);
+  G.draftOrder=rot.concat(rot.slice().reverse());
+  G.draftPickIndex=0; G.phase="draft";
+  pushEvent("info","第 "+(G.draftRound+1)+" 輪選秀，"+seatById(starterId).name+" 先揀。");
+}
+function currentPicker(){return G.phase==="draft"?(G.draftOrder[G.draftPickIndex]||null):null;}
+function draftPick(seatId,athleteId){
+  if(currentPicker()!==seatId)throw new Error("未輪到你揀");
+  var idx=G.draftPool.indexOf(athleteId); if(idx<0)throw new Error("唔喺選秀池");
+  G.draftPool.splice(idx,1);
+  var seat=seatById(seatId); seat.team.push(athleteId);
+  pushEvent("draft",seat.name+" 揀咗 "+aName(athleteId)+"。",{seatId:seatId});
+  G.draftPickIndex+=1;
+  if(G.draftPickIndex>=G.draftOrder.length){
+    if(G.draftRound===0){G.draftRound=1;setupDraftPool(nextSeatAfter(G.draftStarterSeatId));}
+    else startPickPhase();
+  }
+}
+function startPickPhase(){
+  G.phase="pick"; G.picks={}; G.racers=[]; G.turnSeatId=null; G.lastRoll=null;
+  var wild=trackFor(G.raceIndex)==="wild";
+  pushEvent("info","第 "+(G.raceIndex+1)+" 場（"+(wild?"狂野賽道":"一般賽道")+"）：秘密揀一位選手出賽，齊人就揭曉！金牌 "+GOLD[G.raceIndex]+" 分，銀牌 "+SILVER[G.raceIndex]+" 分。");
+}
+function chooseRacer(seatId,athleteId){
+  var seat=seatById(seatId);
+  if(seat.team.indexOf(athleteId)<0||seat.used.indexOf(athleteId)>=0)throw new Error("唔可以派呢位");
+  var first=!G.picks[seatId];
+  G.picks[seatId]=athleteId;
+  if(first)pushEvent("info",seat.name+" 揀好咗出賽選手。",{seatId:seatId});
+  if(G.seats.every(function(s){return G.picks[s.id];}))startRace();
+}
+function startRace(){
+  G.phase="race";
+  G.racers=G.seats.map(function(seat){
+    var aid=G.picks[seat.id]; seat.used.push(aid);
+    return{seatId:seat.id,athleteId:aid,pos:0,tripped:false,place:null,points:0,hasMovedMain:false,starsClaimed:[]};
+  });
+  var starterId=G.nextStarterSeatId||G.seats[0].id;
+  G.turnOrder=rotationFrom(starterId); G.turnSeatId=starterId;
+  pushEvent("reveal","揭曉！今場選手："+G.racers.map(rLabel).join("、")+"。",snapshot());
+  pushEvent("info",seatById(starterId).name+" 先行。",{seatId:starterId});
+}
+function raceDecided(){var placed=G.racers.filter(function(r){return r.place!==null;}).length;return placed>=(G.racers.length<=2?1:2);}
+function addPoints(seatId,pts,text){
+  var seat=seatById(seatId); seat.score+=pts;
+  var r=G.racers.filter(function(x){return x.seatId===seatId;})[0]; if(r)r.points+=pts;
+  var e=snapshot(); e.seatId=seatId; pushEvent("points",text,e);
+}
+function tripRacer(racer,causeSeatId,ctx,depth){
+  if(racer.place!==null||raceDecided()||depth>12)return;
+  if(racer.athleteId==="astronaut"){
+    var e1=snapshot();e1.seatId=racer.seatId;
+    pushEvent("power",rLabel(racer)+" 重力靴站穩，唔會跌倒！",e1);return;
+  }
+  if(racer.tripped)return;
+  racer.tripped=true;
+  var e=snapshot();e.seatId=racer.seatId;
+  pushEvent("trip",rLabel(racer)+" 跌倒咗！下回合要跳過主動移動。",e);
+  if(causeSeatId){
+    var causer=G.racers.filter(function(r){return r.seatId===causeSeatId;})[0];
+    if(causer&&causer.athleteId==="owl")addPoints(causeSeatId,1,rLabel(causer)+" 收藏到跌倒獎勵 +1 分。");
+  }
+  if(racer.athleteId==="hedgehog"){
+    pushEvent("power",rLabel(racer)+" 跌倒彈起，向前彈 3 格！",{seatId:racer.seatId});
+    moveRacer(racer,3,{},ctx,depth+1);
+  }
+  G.racers.forEach(function(other){
+    if(other.athleteId==="cheer"&&other.seatId!==racer.seatId&&other.place===null){
+      pushEvent("power",rLabel(other)+" 打氣打到向前 2 格！",{seatId:other.seatId});
+      moveRacer(other,2,{},ctx,depth+1);
+    }
+  });
+}
+function moveRacer(racer,delta,opts,ctx,depth){
+  if(delta===0||racer.place!==null||raceDecided())return{passed:[]};
+  if(ctx.moves>=40)return{passed:[]};
+  ctx.moves+=1;
+  var from=racer.pos, to=Math.max(0,Math.min(FINISH,from+delta));
+  racer.pos=to;
+  var e=snapshot();e.seatId=racer.seatId;
+  pushEvent("move",rLabel(racer)+" "+(delta>0?"前進":"後退")+" "+Math.abs(delta)+" 格，去到第 "+to+" 格。",e);
+  var passed=(delta>0&&!opts.warp)?G.racers.filter(function(o){return o.seatId!==racer.seatId&&o.place===null&&from<o.pos&&to>o.pos;}):[];
+  if(to>=FINISH){
+    var place=G.racers.filter(function(r){return r.place!==null;}).length+1;
+    racer.place=place; racer.tripped=false;
+    var e2=snapshot();e2.seatId=racer.seatId;
+    pushEvent("finish",rLabel(racer)+" 衝線！第 "+place+" 名！",e2);
+    return{passed:[]};
+  }
+  if(depth>12)return{passed:passed};
+  if(trackFor(G.raceIndex)==="wild"){
+    var space=WILD[to];
+    if(space&&space.kind==="star"&&racer.starsClaimed.indexOf(to)<0){
+      racer.starsClaimed.push(to);
+      var pts=racer.athleteId==="owl"?2:1;
+      addPoints(racer.seatId,pts,rLabel(racer)+" 踩中星星格，+"+pts+" 分！");
+    }else if(space&&space.kind==="rock"){
+      pushEvent("power",rLabel(racer)+" 踩中石頭格！",{seatId:racer.seatId});
+      tripRacer(racer,null,ctx,depth+1);
+    }else if(space&&space.kind==="arrow"&&space.delta){
+      pushEvent("power",rLabel(racer)+" 踩中箭頭格，"+(space.delta>0?"向前":"向後")+" "+Math.abs(space.delta)+" 格！",{seatId:racer.seatId});
+      moveRacer(racer,space.delta,{},ctx,depth+1);
+      return{passed:passed};
+    }
+  }
+  for(var i=0;i<passed.length;i++){
+    var victim=passed[i];
+    if(raceDecided())break;
+    if(victim.athleteId==="banana"){
+      pushEvent("power",rLabel(racer)+" 超越滑倒蕉，踩中蕉皮！",{seatId:victim.seatId});
+      tripRacer(racer,victim.seatId,ctx,depth+1);
+    }
+    if(victim.athleteId==="octopus"&&victim.place===null){
+      pushEvent("power",rLabel(victim)+" 被超越，黏住向前 3 格！",{seatId:victim.seatId});
+      moveRacer(victim,3,{},ctx,depth+1);
+    }
+    if(racer.athleteId==="rhino"&&victim.place===null){
+      pushEvent("power",rLabel(racer)+" 推開 "+rLabel(victim)+"，佢後退 2 格！",{seatId:racer.seatId});
+      moveRacer(victim,-2,{},ctx,depth+1);
+    }
+  }
+  if(racer.place===null&&racer.pos===to&&to>0&&!raceDecided()){
+    var othersHere=G.racers.filter(function(o){return o.seatId!==racer.seatId&&o.place===null&&o.pos===to;});
+    if(othersHere.length>0){
+      if(racer.athleteId==="hippo"&&othersHere.length===1){
+        var v=othersHere[0];
+        pushEvent("power",rLabel(racer)+" 一啖吞，"+rLabel(v)+" 被撞後 4 格！",{seatId:racer.seatId});
+        moveRacer(v,-4,{},ctx,depth+1);
+        tripRacer(v,racer.seatId,ctx,depth+1);
+      }else{
+        othersHere.forEach(function(other){
+          if(other.athleteId==="bubble"&&racer.pos===to){
+            pushEvent("power",rLabel(racer)+" 撞中泡泡魚，彈後 1 格！",{seatId:other.seatId});
+            moveRacer(racer,-1,{},ctx,depth+1);
+          }else if(other.athleteId==="hypnotist"){
+            pushEvent("power",rLabel(other)+" 催眠成功！",{seatId:other.seatId});
+            tripRacer(racer,other.seatId,ctx,depth+1);
+          }
+        });
+        if(racer.athleteId==="frog"&&racer.pos===to&&racer.place===null){
+          pushEvent("power",rLabel(racer)+" 彈床彈起，向前 3 格！",{seatId:racer.seatId});
+          moveRacer(racer,3,{},ctx,depth+1);
+        }
+      }
+    }
+  }
+  return{passed:passed};
+}
+function rollTurn(seatId){
+  if(G.phase!=="race"||G.turnSeatId!==seatId)throw new Error("未輪到你");
+  var racer=G.racers.filter(function(r){return r.seatId===seatId;})[0];
+  var seat=seatById(seatId), ctx={moves:0};
+  function die(){return 1+Math.floor(Math.random()*6);}
+  var values=[],base,notes=[];
+  if(racer.athleteId==="stilt"){base=5;values=[5];notes.push("竹竿先生固定行 5 格");}
+  else if(racer.athleteId==="parrot"&&G.lastRoll!==null){base=G.lastRoll;values=[base];notes.push("模仿鸚鵡跟上一位行 "+base+" 格");}
+  else if(racer.athleteId==="fox"){values=[die(),die()];base=Math.max(values[0],values[1]);notes.push("雙骰狐擲出 "+values.join("、")+"，取 "+base);}
+  else if(racer.athleteId==="cat"){base=die();values=[base];while(base===1&&values.length<5){base=die();values.push(base);}if(values.length>1)notes.push("幸運貓重擲："+values.join(" → "));}
+  else{base=die();values=[base];}
+  G.lastRoll=base;
+  var delta=base;
+  var others=G.racers.filter(function(r){return r.seatId!==seatId&&r.place===null;});
+  var isLeading=others.every(function(o){return racer.pos>o.pos;});
+  var isLast=others.every(function(o){return racer.pos<o.pos;});
+  if(racer.athleteId==="turtle"&&base<=2){delta=6;notes.push("倒後鏡龜慢工出細貨，行 6 格");}
+  if(racer.athleteId==="spring-rabbit"){delta+=2;notes.push("彈簧兔 +2");}
+  if(racer.athleteId==="snail"&&isLast){delta+=4;notes.push("慢熱蝸牛後勁 +4");}
+  if(racer.athleteId==="ostrich"){if(isLeading){delta-=2;notes.push("膽小鴕鳥領先腳軟 -2");}else{delta+=2;notes.push("膽小鴕鳥唔領先 +2");}}
+  if(racer.athleteId==="sailor"&&base%2===0){delta+=2;notes.push("順風水手 +2");}
+  if(racer.athleteId==="kite"&&base%2===1){delta+=2;notes.push("逆風風箏仔 +2");}
+  if(racer.athleteId==="rocket-chicken"&&!racer.hasMovedMain){delta+=4;notes.push("起步火箭雞 +4");}
+  if(racer.athleteId==="hound"&&racer.pos>=20){delta+=2;notes.push("終點獵犬聞到獎牌味 +2");}
+  if(racer.athleteId==="astronaut"){delta+=1;notes.push("重力靴太空人 +1");}
+  delta=Math.max(1,delta);
+  var e=snapshot();e.seatId=seatId;e.dice=values;
+  pushEvent("dice",seat.name+" 擲骰："+values.join("、")+(notes.length?"（"+notes.join("；")+"）":"")+"，"+rLabel(racer)+" 行 "+delta+" 格。",e);
+  racer.hasMovedMain=true;
+  if(racer.athleteId==="hamster"&&base===6)addPoints(seatId,1,rLabel(racer)+" 儲到金幣 +1 分。");
+  var res=moveRacer(racer,delta,{},ctx,0);
+  var passed=res.passed;
+  if(!raceDecided()&&racer.place===null){
+    if(racer.athleteId==="collie"&&passed.length>0){
+      pushEvent("power",rLabel(racer)+" 追風超越，額外 +2 格！",{seatId:seatId});
+      moveRacer(racer,2,{},ctx,1);
+    }
+    if(racer.athleteId==="penguin"){
+      var ahead=G.racers.filter(function(o){return o.seatId!==seatId&&o.place===null&&o.pos>racer.pos&&o.pos-racer.pos<=2;})
+        .sort(function(a,b){return a.pos-b.pos;})[0];
+      if(ahead){pushEvent("power",rLabel(racer)+" 磁力吸到 "+rLabel(ahead)+" 嗰格！",{seatId:seatId});moveRacer(racer,ahead.pos-racer.pos,{},ctx,1);}
+    }
+    if(racer.athleteId==="puppy"){
+      var ahead2=G.racers.filter(function(o){return o.seatId!==seatId&&o.place===null&&o.pos>racer.pos;})
+        .sort(function(a,b){return a.pos-b.pos;})[0];
+      if(ahead2&&ahead2.pos-racer.pos<=4&&ahead2.pos-1>racer.pos){
+        pushEvent("power",rLabel(racer)+" 追到 "+rLabel(ahead2)+" 後面！",{seatId:seatId});
+        moveRacer(racer,ahead2.pos-1-racer.pos,{},ctx,1);
+      }
+    }
+    if(racer.athleteId==="clown"&&base===1){
+      var leader=G.racers.filter(function(o){return o.seatId!==seatId&&o.place===null;})
+        .sort(function(a,b){return b.pos-a.pos;})[0];
+      if(leader&&leader.pos>racer.pos){
+        var tmp=racer.pos;racer.pos=leader.pos;leader.pos=tmp;
+        var e2=snapshot();e2.seatId=seatId;
+        pushEvent("power",rLabel(racer)+" 交換門！同 "+rLabel(leader)+" 交換位置！",e2);
+      }else{
+        pushEvent("power",rLabel(racer)+" 變魔術，向前 3 格！",{seatId:seatId});
+        moveRacer(racer,3,{},ctx,1);
+      }
+    }
+    if(racer.athleteId==="alien"&&base===6){
+      pushEvent("power",rLabel(racer)+" 開傳送門，傳送前 6 格！",{seatId:seatId});
+      moveRacer(racer,6,{warp:true},ctx,1);
+    }
+    if(racer.athleteId==="drummer"&&base===6){
+      pushEvent("power",rLabel(racer)+" 打鼓震到所有對手後退 1 格！",{seatId:seatId});
+      G.racers.forEach(function(other){
+        if(other.seatId!==seatId&&other.place===null)moveRacer(other,-1,{},ctx,1);
+      });
+    }
+  }
+  if(raceDecided())resolveRaceEnd(); else advanceTurn();
+}
+function advanceTurn(){
+  var order=G.turnOrder, cur=Math.max(0,order.indexOf(G.turnSeatId));
+  for(var step=1;step<=order.length*2;step++){
+    var cid=order[(cur+step)%order.length];
+    var racer=G.racers.filter(function(r){return r.seatId===cid;})[0];
+    if(!racer||racer.place!==null)continue;
+    if(racer.tripped){
+      racer.tripped=false;
+      var e=snapshot();e.seatId=cid;
+      pushEvent("skip",rLabel(racer)+" 跌倒起身，跳過今回合。",e);
+      continue;
+    }
+    G.turnSeatId=cid;return;
+  }
+  var fb=G.racers.filter(function(r){return r.place===null;})[0];
+  G.turnSeatId=fb?fb.seatId:null;
+}
+function resolveRaceEnd(){
+  var placed=G.racers.filter(function(r){return r.place!==null;}).sort(function(a,b){return a.place-b.place;});
+  var first=placed[0], second=placed[1]||null;
+  if(!second&&G.racers.length===2){
+    second=G.racers.filter(function(r){return r.seatId!==first.seatId;})[0]||null;
+    if(second)second.place=2;
+  }
+  var gold=GOLD[G.raceIndex], silver=SILVER[G.raceIndex];
+  if(first)addPoints(first.seatId,gold,rLabel(first)+" 攞金牌，+"+gold+" 分！");
+  if(second)addPoints(second.seatId,silver,rLabel(second)+" 攞銀牌，+"+silver+" 分！");
+  G.raceResults.push({raceIndex:G.raceIndex,track:trackFor(G.raceIndex),
+    firstSeatId:first?first.seatId:"",secondSeatId:second?second.seatId:null,gold:gold,silver:silver});
+  var unplaced=G.racers.filter(function(r){return r.place===null;});
+  if(unplaced.length>0){
+    var minPos=Math.min.apply(null,unplaced.map(function(r){return r.pos;}));
+    var cands=unplaced.filter(function(r){return r.pos===minPos;});
+    G.nextStarterSeatId=cands[cands.length-1].seatId;
+  }else if(second)G.nextStarterSeatId=second.seatId;
+  G.turnSeatId=null;
+  if(G.raceIndex>=3){
+    G.phase="final";
+    var best=Math.max.apply(null,G.seats.map(function(s){return s.score;}));
+    G.winnerSeatIds=G.seats.filter(function(s){return s.score===best;}).map(function(s){return s.id;});
+    var names=G.seats.filter(function(s){return G.winnerSeatIds.indexOf(s.id)>=0;}).map(function(s){return s.name;}).join("、");
+    pushEvent("info","四場跑完！總冠軍係 "+names+"，"+best+" 分！");
+  }else{
+    G.phase="raceEnd";
+    pushEvent("info","第 "+(G.raceIndex+1)+" 場完結。");
+  }
+}
+function nextRace(){
+  if(G.phase!=="raceEnd")throw new Error("唔可以去下一場");
+  G.raceIndex+=1; startPickPhase();
+}
+function botDraftChoice(){
+  var best=G.draftPool[0],bestScore=-Infinity;
+  G.draftPool.forEach(function(id){
+    var score=(BY_ID[id]?BY_ID[id].rating:3)+Math.random()*1.6;
+    if(score>bestScore){bestScore=score;best=id;}
+  });
+  return best;
+}
+function botPickChoice(seat){
+  var remaining=seat.team.filter(function(id){return seat.used.indexOf(id)<0;})
+    .sort(function(a,b){return BY_ID[a].rating-BY_ID[b].rating;});
+  if(!remaining.length)return seat.team[0];
+  var target=Math.round((G.raceIndex/3)*(remaining.length-1));
+  var jitter=Math.random()<0.25?(Math.random()<0.5?-1:1):0;
+  var idx=Math.max(0,Math.min(remaining.length-1,target+jitter));
+  return remaining[idx];
+}
+
+/* ================= 選手圖像（程序繪製 SVG） ================= */
+var INK="#1D1A2E";
+function avatarSVG(a,size,tripped){
+  var body,feature="",face="";
+  var common='fill="'+a.color+'" stroke="'+INK+'" stroke-width="3.5"';
+  if(a.shape==="tall")body='<ellipse cx="50" cy="56" rx="29" ry="38" '+common+'/>';
+  else if(a.shape==="wide")body='<ellipse cx="50" cy="60" rx="41" ry="29" '+common+'/>';
+  else if(a.shape==="square")body='<rect x="17" y="25" width="66" height="64" rx="16" '+common+'/>';
+  else body='<ellipse cx="50" cy="57" rx="35" ry="33" '+common+'/>';
+  var ac=a.accent;
+  if(a.feature==="ears")feature='<g stroke="'+INK+'" stroke-width="3.5"><ellipse cx="26" cy="22" rx="9" ry="17" fill="'+a.color+'" transform="rotate(-18 26 22)"/><ellipse cx="74" cy="22" rx="9" ry="17" fill="'+a.color+'" transform="rotate(18 74 22)"/><ellipse cx="26" cy="24" rx="4" ry="10" fill="'+ac+'" stroke="none" transform="rotate(-18 26 24)"/><ellipse cx="74" cy="24" rx="4" ry="10" fill="'+ac+'" stroke="none" transform="rotate(18 74 24)"/></g>';
+  else if(a.feature==="horns")feature='<g fill="'+ac+'" stroke="'+INK+'" stroke-width="3.5" stroke-linejoin="round"><polygon points="24,34 14,10 38,24"/><polygon points="76,34 86,10 62,24"/></g>';
+  else if(a.feature==="antenna")feature='<g stroke="'+INK+'" stroke-width="3.5" stroke-linecap="round"><line x1="38" y1="26" x2="30" y2="10"/><line x1="62" y1="26" x2="70" y2="10"/><circle cx="30" cy="9" r="6" fill="'+ac+'"/><circle cx="70" cy="9" r="6" fill="'+ac+'"/></g>';
+  else if(a.feature==="hat")feature='<g stroke="'+INK+'" stroke-width="3.5" stroke-linejoin="round"><rect x="32" y="6" width="36" height="24" rx="5" fill="'+ac+'"/><rect x="22" y="27" width="56" height="8" rx="4" fill="'+ac+'"/></g>';
+  else if(a.feature==="leaf")feature='<ellipse cx="58" cy="14" rx="16" ry="8" fill="#2E9E5B" stroke="'+INK+'" stroke-width="3.5" transform="rotate(-24 58 14)"/>';
+  else if(a.feature==="fin")feature='<polygon points="50,4 64,28 36,28" fill="'+ac+'" stroke="'+INK+'" stroke-width="3.5" stroke-linejoin="round"/>';
+  else if(a.feature==="bow")feature='<g fill="'+ac+'" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"><polygon points="72,16 56,6 58,26"/><polygon points="72,16 88,6 86,26"/><circle cx="72" cy="16" r="5.5"/></g>';
+  else if(a.feature==="mohawk")feature='<polygon points="34,28 40,8 47,22 53,5 59,22 66,10 67,28" fill="'+ac+'" stroke="'+INK+'" stroke-width="3.5" stroke-linejoin="round"/>';
+  var eyeY=a.shape==="wide"?54:50;
+  var eyeXs=a.eyes===1?[50]:(a.eyes===3?[31,50,69]:[37,63]);
+  var eyeR=a.eyes===3?6:7.5, mouthY=eyeY+17;
+  eyeXs.forEach(function(x){
+    face+='<circle cx="'+x+'" cy="'+eyeY+'" r="'+eyeR+'" fill="#fff" stroke="'+INK+'" stroke-width="3"/><circle cx="'+(x+1.5)+'" cy="'+(eyeY+1)+'" r="'+(eyeR*0.42)+'" fill="'+INK+'"/>';
+  });
+  if(a.feature==="glasses")face+='<g fill="none" stroke="'+INK+'" stroke-width="3.5"><circle cx="37" cy="'+eyeY+'" r="13"/><circle cx="63" cy="'+eyeY+'" r="13"/><line x1="48" y1="'+(eyeY-3)+'" x2="52" y2="'+(eyeY-3)+'"/></g>';
+  face+='<circle cx="29" cy="'+(mouthY-2)+'" r="5" fill="#FF9DB0" opacity="0.75"/><circle cx="71" cy="'+(mouthY-2)+'" r="5" fill="#FF9DB0" opacity="0.75"/>';
+  if(a.feature==="beak")face+='<polygon points="38,'+(mouthY-6)+' 62,'+(mouthY-6)+' 50,'+(mouthY+9)+'" fill="#F2994A" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/>';
+  else if(a.mouth==="grin")face+='<path d="M36 '+(mouthY-4)+' Q50 '+(mouthY+14)+' 64 '+(mouthY-4)+' Z" fill="#7A2E2E" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/><path d="M40 '+(mouthY-2)+' Q50 '+(mouthY+4)+' 60 '+(mouthY-2)+'" fill="none" stroke="#fff" stroke-width="3.5"/>';
+  else if(a.mouth==="o")face+='<circle cx="50" cy="'+mouthY+'" r="6" fill="#7A2E2E" stroke="'+INK+'" stroke-width="3"/>';
+  else if(a.mouth==="flat")face+='<line x1="41" y1="'+mouthY+'" x2="59" y2="'+mouthY+'" stroke="'+INK+'" stroke-width="3.5" stroke-linecap="round"/>';
+  else if(a.mouth==="cat")face+='<path d="M50 '+(mouthY-3)+' Q44 '+(mouthY+4)+' 38 '+(mouthY-2)+' M50 '+(mouthY-3)+' Q56 '+(mouthY+4)+' 62 '+(mouthY-2)+'" fill="none" stroke="'+INK+'" stroke-width="3" stroke-linecap="round"/>';
+  else face+='<path d="M39 '+(mouthY-4)+' Q50 '+(mouthY+7)+' 61 '+(mouthY-4)+'" fill="none" stroke="'+INK+'" stroke-width="3.5" stroke-linecap="round"/>';
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100" role="img" aria-label="'+a.name+'"'+(tripped?' class="tripped-svg"':'')+' style="flex:0 0 auto;transition:transform .3s">'+feature+body+'<ellipse cx="50" cy="76" rx="17" ry="11" fill="#fff" opacity="0.45"/>'+face+'</svg>';
+}
+var PIPS={1:[[50,50]],2:[[30,30],[70,70]],3:[[28,28],[50,50],[72,72]],4:[[30,30],[70,30],[30,70],[70,70]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[30,24],[70,24],[30,50],[70,50],[30,76],[70,76]]};
+function diceSVG(v,size){
+  var pips=(PIPS[v]||PIPS[1]).map(function(p){
+    return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="10" fill="'+(v===1?"#E63A2E":INK)+'"/>';
+  }).join("");
+  return '<svg class="dice-pop" width="'+size+'" height="'+size+'" viewBox="0 0 100 100" role="img" aria-label="骰子 '+v+' 點"><rect x="5" y="5" width="90" height="90" rx="18" fill="#fff" stroke="'+INK+'" stroke-width="5"/>'+pips+'</svg>';
+}
+
+/* ================= UI 狀態 ================= */
+var screen="setup";
+var config=[
+  {name:"玩家 1",isBot:false},
+  {name:BOT_NAMES[0],isBot:true},
+  {name:BOT_NAMES[1],isBot:true},
+  {name:BOT_NAMES[2],isBot:true}
+];
+var setupMsg="";
+var shownEvents=[], queuedSeq=0, playQueue=[], playing=false;
+var displayPos={}, displayTripped={}, displayDice=null;
+var pickStep=null; /* {seatId, revealed} */
+var pickInitRace=-1;
+var botTimer=null, speedFast=false, leaveArmed=false;
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function el(id){return document.getElementById(id);}
+
+function resetPlayback(){
+  shownEvents=[];queuedSeq=0;playQueue=[];playing=false;
+  displayPos={};displayTripped={};displayDice=null;
+  pickStep=null;pickInitRace=-1;leaveArmed=false;
+  if(botTimer){clearTimeout(botTimer);botTimer=null;}
+}
+function afterAction(){
+  var fresh=G.events.filter(function(e){return e.seq>queuedSeq;});
+  if(fresh.length)queuedSeq=fresh[fresh.length-1].seq;
+  playQueue=playQueue.concat(fresh);
+  render();
+  if(!playing)playNext();
+}
+function playNext(){
+  if(!playQueue.length){playing=false;continueFlow();return;}
+  playing=true;
+  var e=playQueue.shift();
+  shownEvents.push(e);
+  if(e.positions){displayPos=Object.assign({},e.positions);}
+  if(e.tripped){displayTripped=Object.assign({},e.tripped);}
+  if(e.dice){displayDice=e.dice;}
+  render();
+  var delay=speedFast?130:(e.kind==="dice"?620:400);
+  if(playQueue.length>8&&!speedFast)delay=Math.min(delay,260);
+  setTimeout(playNext,delay);
+}
+function continueFlow(){
+  render();
+  if(!G||screen!=="game")return;
+  if(G.phase==="draft"){
+    var picker=seatById(currentPicker());
+    if(picker&&picker.isBot)scheduleBot(function(){draftPick(picker.id,botDraftChoice());});
+  }else if(G.phase==="pick"){
+    initPick();
+  }else if(G.phase==="race"){
+    var turn=seatById(G.turnSeatId);
+    if(turn&&turn.isBot)scheduleBot(function(){rollTurn(turn.id);});
+  }
+}
+function scheduleBot(fn){
+  if(botTimer)clearTimeout(botTimer);
+  botTimer=setTimeout(function(){
+    botTimer=null;
+    if(screen!=="game"||!G)return;
+    fn(); afterAction();
+  },speedFast?260:700);
+}
+function initPick(){
+  if(pickInitRace!==G.raceIndex){
+    pickInitRace=G.raceIndex;
+    G.seats.forEach(function(s){
+      if(s.isBot&&!G.picks[s.id])chooseRacer(s.id,botPickChoice(s));
+    });
+    if(G.phase!=="pick"){afterAction();return;}
+    var fresh=G.events.filter(function(e){return e.seq>queuedSeq;});
+    if(fresh.length){afterAction();return;}
+  }
+  if(!pickStep){
+    var next=G.seats.filter(function(s){return !s.isBot&&!G.picks[s.id];})[0];
+    if(next)pickStep={seatId:next.id,revealed:false};
+  }
+  render();
+}
+
+/* ================= 動作（俾 onclick 用） ================= */
+function setPreset(kind){
+  var botCount={solo3:3,solo1:1,duo2:2,four:0,six:4}[kind];
+  var humanCount={solo3:1,solo1:1,duo2:2,four:4,six:2}[kind];
+  config=[];
+  for(var i=0;i<humanCount;i++)config.push({name:"玩家 "+(i+1),isBot:false});
+  for(var j=0;j<botCount;j++)config.push({name:BOT_NAMES[j],isBot:true});
+  setupMsg="";render();
+}
+function seatNameInput(i,val){config[i].name=val;}
+function toggleSeatType(i,isBot){
+  config[i].isBot=isBot;
+  if(isBot&&/^玩家/.test(config[i].name)){
+    var used=config.map(function(c){return c.name;});
+    config[i].name=BOT_NAMES.filter(function(n){return used.indexOf(n)<0;})[0]||("電腦·"+(i+1)+"號");
+  }
+  if(!isBot&&/^電腦/.test(config[i].name))config[i].name="玩家 "+(i+1);
+  render();
+}
+function addSeat(){
+  if(config.length>=6)return;
+  var used=config.map(function(c){return c.name;});
+  var name=BOT_NAMES.filter(function(n){return used.indexOf(n)<0;})[0]||("電腦·"+(config.length+1)+"號");
+  config.push({name:name,isBot:true});render();
+}
+function removeSeat(i){
+  if(config.length<=2)return;
+  config.splice(i,1);render();
+}
+function startGameUI(){
+  var humans=config.filter(function(c){return !c.isBot;}).length;
+  if(humans<1){setupMsg="至少要有一位真人玩家先開得局。";render();return;}
+  var cfg=config.map(function(c,i){
+    return{name:(c.name||"").trim()||(c.isBot?("電腦·"+(i+1)+"號"):("玩家 "+(i+1))),isBot:c.isBot};
+  });
+  config=cfg;setupMsg="";
+  resetPlayback();
+  startGameWithSeats(cfg);
+  screen="game";
+  afterAction();
+}
+function uiDraftPick(athleteId){
+  if(playing)return;
+  var picker=seatById(currentPicker());
+  if(!picker||picker.isBot)return;
+  draftPick(picker.id,athleteId);
+  afterAction();
+}
+function uiRevealPick(){if(pickStep){pickStep.revealed=true;render();}}
+function uiChooseRacer(athleteId){
+  if(playing||!pickStep||!pickStep.revealed)return;
+  var seatId=pickStep.seatId;
+  pickStep=null;
+  chooseRacer(seatId,athleteId);
+  afterAction();
+}
+function uiRoll(){
+  if(playing)return;
+  var turn=seatById(G.turnSeatId);
+  if(!turn||turn.isBot)return;
+  rollTurn(turn.id);
+  afterAction();
+}
+function uiNextRace(){if(playing)return;nextRace();afterAction();}
+function uiPlayAgain(){
+  var cfg=G.seats.map(function(s){return{name:s.name,isBot:s.isBot};});
+  resetPlayback();
+  startGameWithSeats(cfg);
+  screen="game";
+  afterAction();
+}
+function uiBackToSetup(){
+  if(G)config=G.seats.map(function(s){return{name:s.name,isBot:s.isBot};});
+  if(botTimer){clearTimeout(botTimer);botTimer=null;}
+  screen="setup";G=null;leaveArmed=false;setupMsg="";
+  render();
+  window.scrollTo(0,0);
+}
+function uiLeave(){
+  if(!leaveArmed){leaveArmed=true;render();return;}
+  uiBackToSetup();
+}
+function uiToggleSpeed(){speedFast=!speedFast;render();}
+
+/* ================= 畫面 ================= */
+function render(){
+  if(screen==="setup"){el("app").innerHTML=setupHTML();return;}
+  el("app").innerHTML=gameHTML();
+  var log=el("logList");
+  if(log)log.scrollTop=log.scrollHeight;
+}
+function rulesHTML(){
+  return '<details class="rules"><summary>點玩？睇規則</summary><div class="rules-body">'
+  +'<ul>'
+  +'<li><strong>選秀：</strong>2–6 人，蛇形選秀兩輪，每人揀 4 位怪選手組成隊伍，每位選手都有一個怪能力。</li>'
+  +'<li><strong>四場競速：</strong>一般、狂野賽道交替。每場秘密派一位未跑過嘅選手出賽，齊人揭曉；輪流擲骰前進，能力會自動連鎖結算——跌倒、超越、交換位置乜都有。</li>'
+  +'<li><strong>跌倒：</strong>跌倒嘅選手下回合跳過主動移動，起身再跑。</li>'
+  +'<li><strong>狂野賽道：</strong>★ 星星格 +1 分（星星貓頭鷹 +2）、✕ 石頭格跌倒、➜ 箭頭格照箭頭移動。</li>'
+  +'<li><strong>計分：</strong>頭兩名衝線攞金、銀牌，越後嘅比賽分數越高；兩人比賽就第一名金牌、另一位銀牌。四場加埋最高分就係總冠軍。</li>'
+  +'</ul>'
+  +'<table class="score-table"><tr><th>場次</th><th>第 1 場</th><th>第 2 場</th><th>第 3 場</th><th>第 4 場</th></tr>'
+  +'<tr><td>金牌</td><td>3</td><td>4</td><td>6</td><td>8</td></tr>'
+  +'<tr><td>銀牌</td><td>1</td><td>2</td><td>3</td><td>4</td></tr></table>'
+  +'</div></details>';
+}
+function setupHTML(){
+  var rows=config.map(function(c,i){
+    return '<div class="seat-row sticker-sm">'
+      +'<span class="seat-dot" style="background:'+SEAT_COLORS[i%SEAT_COLORS.length]+'"></span>'
+      +'<input type="text" value="'+esc(c.name)+'" maxlength="12" aria-label="玩家 '+(i+1)+' 名字" oninput="seatNameInput('+i+',this.value)">'
+      +'<div class="seg" role="group" aria-label="玩家 '+(i+1)+' 類型">'
+      +'<button type="button" class="'+(!c.isBot?"on":"")+'" onclick="toggleSeatType('+i+',false)">真人</button>'
+      +'<button type="button" class="'+(c.isBot?"on bot-on":"")+'" onclick="toggleSeatType('+i+',true)">電腦</button>'
+      +'</div>'
+      +'<button type="button" class="icon-btn" aria-label="移除玩家 '+(i+1)+'" '+(config.length<=2?"disabled":"")+' onclick="removeSeat('+i+')">✕</button>'
+      +'</div>';
+  }).join("");
+  return ''
+  +'<section class="panel sticker"><h2>開局設定</h2>'
+  +'<div class="presets">'
+  +'<button type="button" class="chip" onclick="setPreset(\'solo3\')">單人 vs 3 電腦</button>'
+  +'<button type="button" class="chip" onclick="setPreset(\'duo2\')">2 真人 + 2 電腦</button>'
+  +'<button type="button" class="chip" onclick="setPreset(\'solo1\')">單人 vs 1 電腦</button>'
+  +'<button type="button" class="chip" onclick="setPreset(\'four\')">4 真人輪流</button>'
+  +'<button type="button" class="chip" onclick="setPreset(\'six\')">6 人大混戰</button>'
+  +'</div>'
+  +rows
+  +'<div class="setup-actions">'
+  +'<button type="button" class="btn-pop" '+(config.length>=6?"disabled":"")+' onclick="addSeat()">＋ 加玩家（最多 6 人）</button>'
+  +'<span class="spacer" style="flex:1"></span>'
+  +'<button type="button" class="btn-pop btn-red btn-big" onclick="startGameUI()">開始選秀</button>'
+  +'</div>'
+  +'<p class="msg" role="alert">'+esc(setupMsg)+'</p>'
+  +'<p class="dim" style="margin:4px 0 0;line-height:1.65">真人玩家用同一部機輪流玩：選秀輪到邊個就邊個揀；派選手出賽嗰陣會有「交俾下一位」畫面，唔怕俾人睇穿。唔夠人就加電腦玩家補位。</p>'
+  +'</section>'
+  +'<section class="panel sticker panel-alt"><h2>點玩</h2><div class="steps">'
+  +'<div class="step sticker-sm"><span class="n">1</span><p><strong>選秀揀 4 位</strong><br>蛇形輪流揀怪選手，每位都有怪能力，揀啱組合好重要。</p></div>'
+  +'<div class="step sticker-sm"><span class="n">2</span><p><strong>秘密派一位出賽</strong><br>打 4 場競速，每場派一位未跑過嘅選手，估下對手派邊個。</p></div>'
+  +'<div class="step sticker-sm"><span class="n">3</span><p><strong>擲骰衝線攞分</strong><br>能力自動連鎖，頭兩名有金銀牌，越後嘅比賽分數越高。</p></div>'
+  +'</div>'+rulesHTML()+'</section>';
+}
+function scoreboardHTML(){
+  var turnId=G.phase==="race"?G.turnSeatId:(G.phase==="draft"?currentPicker():null);
+  return '<div class="scoreboard">'+G.seats.map(function(s){
+    var minis=s.team.length
+      ? s.team.map(function(id){
+          var used=s.used.indexOf(id)>=0;
+          return '<span class="'+(used?"used":"")+'" title="'+esc(aName(id))+(used?"（已出賽）":"")+'">'+avatarSVG(BY_ID[id],28,false)+'</span>';
+        }).join("")
+      : '<span class="none">未揀選手</span>';
+    return '<div class="score-chip sticker-sm'+(turnId===s.id?" turn":"")+'" style="--seat:'+s.color+'">'
+      +'<div class="who"><span>'+esc(s.name)+'</span>'+(s.isBot?'<span class="bot-tag">電腦</span>':"")
+      +'<span class="pts">'+s.score+' <small>分</small></span></div>'
+      +'<div class="team-minis">'+minis+'</div></div>';
+  }).join("")+'</div>';
+}
+function logHTML(){
+  var lines=shownEvents.slice(-40).map(function(e){
+    return '<div class="log-line k-'+e.kind+'"><span class="dot"></span><span>'+esc(e.text)+'</span></div>';
+  }).join("");
+  return '<section class="log sticker"><h3>比賽紀錄</h3><div class="log-list" id="logList">'
+    +(lines||'<div class="log-empty">未有紀錄。</div>')+'</div></section>';
+}
+function athleteCardHTML(id,onclick,disabled,tag){
+  var a=BY_ID[id];
+  var stars="★★★★★".slice(0,a.rating)+"☆☆☆☆☆".slice(0,5-a.rating);
+  var inner=avatarSVG(a,76,false)
+    +'<span class="nm">'+esc(a.name)+'</span><span class="tt">'+esc(a.title)+'</span>'
+    +'<span class="pw">'+esc(a.power)+'</span><span class="stars" aria-label="評級 '+a.rating+' 星">'+stars+'</span>'
+    +(tag?'<span class="tag">'+esc(tag)+'</span>':"");
+  if(onclick)return '<button type="button" class="athlete-card" '+(disabled?"disabled":"")+' onclick="'+onclick+'">'+inner+'</button>';
+  return '<div class="athlete-card">'+inner+'</div>';
+}
+function teamsHTML(){
+  return '<section class="panel sticker"><h2>各隊陣容</h2><div class="teams">'
+  +G.seats.map(function(s){
+    var items=s.team.length?s.team.map(function(id){
+      var used=s.used.indexOf(id)>=0;
+      return '<li class="'+(used?"used":"")+'">'+avatarSVG(BY_ID[id],34,false)
+        +'<span>'+esc(aName(id))+(used?'（已出賽）':"")+'<br><span class="pw-sm">'+esc(BY_ID[id].power)+'</span></span></li>';
+    }).join(""):'<li class="dim">未揀選手</li>';
+    return '<div class="team-box sticker-sm"><h3><span class="seat-dot" style="background:'+s.color+';width:16px;height:16px"></span>'
+      +esc(s.name)+(s.isBot?' <span class="bot-tag">電腦</span>':"")+'</h3><ul>'+items+'</ul></div>';
+  }).join("")+'</div></section>';
+}
+function draftHTML(){
+  var picker=seatById(currentPicker());
+  var humanTurn=picker&&!picker.isBot&&!playing;
+  var banner=picker
+    ? (picker.isBot
+        ? esc(picker.name)+"（電腦）揀緊選手……"
+        : "輪到 "+esc(picker.name)+" 揀選手！第 "+(G.draftRound+1)+" 輪選秀，揀一位入你隊。")
+    : "選秀完成！";
+  var pool=G.draftPool.map(function(id){
+    return athleteCardHTML(id,"uiDraftPick('"+id+"')",!humanTurn,null);
+  }).join("");
+  return '<div class="banner sticker" aria-live="polite">'+banner+'</div>'
+    +'<div class="pool">'+pool+'</div>'+teamsHTML();
+}
+function pickHTML(){
+  var wild=trackFor(G.raceIndex)==="wild";
+  var head='<div class="banner sticker teal" aria-live="polite">第 '+(G.raceIndex+1)+' 場（'+(wild?"狂野賽道":"一般賽道")
+    +'）· 金牌 '+GOLD[G.raceIndex]+' 分 · 銀牌 '+SILVER[G.raceIndex]+' 分 — 秘密派一位選手出賽</div>';
+  if(playing||!pickStep){
+    return head+'<section class="panel sticker handoff"><p class="big">準備緊……</p><p>電腦玩家揀好咗，等陣就到真人玩家秘密派選手。</p></section>';
+  }
+  var seat=seatById(pickStep.seatId);
+  if(!pickStep.revealed){
+    return head+'<section class="panel sticker handoff">'
+      +'<p class="big">交部機俾 '+esc(seat.name)+'</p>'
+      +'<p>其他人唔好偷睇！'+esc(seat.name)+' 撳掣先會睇到自己嘅選手，揀完即刻收埋。</p>'
+      +'<div class="btn-row"><button type="button" class="btn-pop btn-red btn-big" onclick="uiRevealPick()">我係 '+esc(seat.name)+'，睇我嘅選手</button></div>'
+      +'</section>';
+  }
+  var cards=seat.team.map(function(id){
+    var used=seat.used.indexOf(id)>=0;
+    return athleteCardHTML(id,used?null:"uiChooseRacer('"+id+"')",used,used?"已出賽":null);
+  }).join("");
+  return head+'<p style="font-weight:900;font-size:1.05rem;margin:0 0 12px">'+esc(seat.name)+'，揀一位出賽（跑過嘅唔可以再派）：</p>'
+    +'<div class="pool">'+cards+'</div>';
+}
+function laneHTML(r){
+  var seat=seatById(r.seatId), a=BY_ID[r.athleteId];
+  var pos=(displayPos[r.seatId]!==undefined)?displayPos[r.seatId]:r.pos;
+  var tripped=!!displayTripped[r.seatId];
+  var active=G.phase==="race"&&G.turnSeatId===r.seatId&&!playing;
+  var medal=r.place===1?'<span class="medal gold">金牌</span>':(r.place===2?'<span class="medal silver">銀牌</span>':"");
+  var marks="";
+  if(trackFor(G.raceIndex)==="wild"){
+    marks=Object.keys(WILD).map(function(k){
+      var p=Number(k), sp=WILD[k];
+      var ch=sp.kind==="star"?"★":(sp.kind==="rock"?"✕":(sp.delta>0?"➜":"⬅"));
+      var label=sp.kind==="star"?"星星格":(sp.kind==="rock"?"石頭格":"箭頭格");
+      return '<span class="mark '+sp.kind+'" title="第 '+p+' 格 · '+label+'" style="left:calc(18px + (100% - 36px) * '+(p/FINISH)+')">'+ch+'</span>';
+    }).join("");
+  }
+  return '<div class="lane sticker-sm'+(active?" active":"")+'">'
+    +'<div class="lane-label">'+avatarSVG(a,40,tripped)
+    +'<span>'+esc(a.name)+'</span><span class="owner">'+esc(seat.name)+(seat.isBot?"（電腦）":"")+'</span>'
+    +medal+(tripped?'<span class="trip-tag">跌倒咗</span>':"")
+    +'<span class="pos">第 '+pos+' / '+FINISH+' 格</span></div>'
+    +'<div class="track">'+marks+'<div class="finish-strip"></div>'
+    +'<div class="token'+(active?" bob":"")+'" style="--seat:'+seat.color+';left:calc(18px + (100% - 36px) * '+(pos/FINISH)+')">'
+    +'<div class="ring">'+avatarSVG(a,40,tripped)+'</div></div></div>'
+    +'<div class="track-scale"><span>起點</span><span>終點 '+FINISH+'</span></div></div>';
+}
+function raceHTML(){
+  var wild=trackFor(G.raceIndex)==="wild";
+  var turn=seatById(G.turnSeatId);
+  var lanes=G.racers.map(laneHTML).join("");
+  var dice=displayDice?displayDice.map(function(v){return diceSVG(v,56);}).join(""):'<span class="dim" style="font-weight:800">未擲骰</span>';
+  var turnText,btn="";
+  if(G.phase==="raceEnd"||G.phase==="final"){
+    turnText="呢場跑完喇！";
+  }else if(playing){
+    turnText="結算緊……<small>能力連鎖中，睇住賽道同紀錄</small>";
+  }else if(turn&&turn.isBot){
+    turnText=esc(turn.name)+"（電腦）諗緊……";
+  }else if(turn){
+    var r=G.racers.filter(function(x){return x.seatId===turn.id;})[0];
+    turnText="輪到 "+esc(turn.name)+" 擲骰<small>"+esc(aName(r.athleteId))+"："+esc(BY_ID[r.athleteId].power)+"</small>";
+    btn='<button type="button" class="btn-pop btn-red btn-big" onclick="uiRoll()">擲骰！</button>';
+  }else turnText="";
+  return '<div class="race-head"><h2>第 '+(G.raceIndex+1)+' 場 · '+(wild?"狂野賽道":"一般賽道")+'</h2>'
+    +(wild?'<span class="legend">★ 星星格 +1 分 · ✕ 石頭格跌倒 · ➜⬅ 箭頭格移動</span>':"")
+    +'<span class="legend">金牌 '+GOLD[G.raceIndex]+' 分 · 銀牌 '+SILVER[G.raceIndex]+' 分</span></div>'
+    +lanes
+    +'<section class="roll-zone sticker"><div class="dice-row">'+dice+'</div>'
+    +'<div class="turn-text" aria-live="polite">'+turnText+'</div>'
+    +'<span style="flex:1"></span>'+btn+'</section>';
+}
+function standingsHTML(){
+  var sorted=G.seats.slice().sort(function(a,b){return b.score-a.score;});
+  var lastScore=null,lastRank=0;
+  return '<ol class="standings">'+sorted.map(function(s,i){
+    var rank=(s.score===lastScore)?lastRank:i+1;
+    lastScore=s.score;lastRank=rank;
+    return '<li class="sticker-sm"><span class="rank">第 '+rank+' 名</span>'
+      +'<span class="seat-dot" style="background:'+s.color+';width:18px;height:18px"></span>'
+      +'<span>'+esc(s.name)+(s.isBot?' <span class="bot-tag">電腦</span>':"")+'</span>'
+      +'<span class="pts">'+s.score+' 分</span></li>';
+  }).join("")+'</ol>';
+}
+function raceEndHTML(){
+  var res=G.raceResults[G.raceResults.length-1];
+  var first=seatById(res.firstSeatId), second=res.secondSeatId?seatById(res.secondSeatId):null;
+  return raceHTML()
+    +'<section class="panel sticker panel-alt"><h2>第 '+(res.raceIndex+1)+' 場結果</h2>'
+    +'<p style="font-weight:800;line-height:1.7;margin:0 0 14px">'
+    +'<span class="medal gold">金牌</span> '+esc(first.name)+' +'+res.gold+' 分'
+    +(second?'　<span class="medal silver">銀牌</span> '+esc(second.name)+' +'+res.silver+' 分':"")
+    +'</p>'+standingsHTML()
+    +'<div class="btn-row"><button type="button" class="btn-pop btn-red btn-big" '+(playing?"disabled":"")+' onclick="uiNextRace()">去第 '+(res.raceIndex+2)+' 場</button></div>'
+    +'</section>';
+}
+function finalHTML(){
+  var winners=G.seats.filter(function(s){return G.winnerSeatIds.indexOf(s.id)>=0;});
+  var best=winners.length?winners[0].score:0;
+  var results=G.raceResults.map(function(res){
+    var f=seatById(res.firstSeatId), s=res.secondSeatId?seatById(res.secondSeatId):null;
+    return '<li class="sticker-sm" style="display:flex;gap:10px;align-items:center;padding:10px 14px;margin-bottom:8px;font-weight:800;flex-wrap:wrap">'
+      +'<span>第 '+(res.raceIndex+1)+' 場（'+(res.track==="wild"?"狂野":"一般")+'）</span>'
+      +'<span class="medal gold">金牌</span><span>'+esc(f.name)+'</span>'
+      +(s?'<span class="medal silver">銀牌</span><span>'+esc(s.name)+'</span>':"")+'</li>';
+  }).join("");
+  return '<section class="champion sticker"><div style="font-weight:900;letter-spacing:.2em">總冠軍</div>'
+    +'<p class="big">'+winners.map(function(s){return esc(s.name);}).join("、")+'</p>'
+    +'<div style="font-weight:900">'+best+' 分 · 四場跑完，恭喜！</div></section>'
+    +raceHTML()
+    +'<section class="panel sticker"><h2>最終排名</h2>'+standingsHTML()
+    +'<h3 style="margin-top:18px">每場結果</h3><ul style="list-style:none;margin:0;padding:0">'+results+'</ul>'
+    +'<div class="btn-row">'
+    +'<button type="button" class="btn-pop btn-red btn-big" onclick="uiPlayAgain()">再玩一局（同一班人）</button>'
+    +'<button type="button" class="btn-pop btn-yellow btn-big" onclick="uiBackToSetup()">改玩家設定</button>'
+    +'</div></section>';
+}
+function gameHTML(){
+  var toolbar='<div class="toolbar">'
+    +'<button type="button" class="tool-btn" onclick="uiToggleSpeed()">速度：'+(speedFast?"快速":"正常")+'</button>'
+    +'<span class="spacer"></span>'
+    +'<button type="button" class="tool-btn" onclick="uiLeave()">'+(leaveArmed?"真係離開呢局？":"離開呢局")+'</button>'
+    +'</div>';
+  var body="";
+  if(G.phase==="draft")body=draftHTML();
+  else if(G.phase==="pick")body=pickHTML();
+  else if(G.phase==="race")body=raceHTML();
+  else if(G.phase==="raceEnd")body=raceEndHTML();
+  else if(G.phase==="final")body=finalHTML();
+  return toolbar+scoreboardHTML()+body+logHTML();
+}
+
+if(typeof document!=="undefined"){render();}
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={ATHLETES:ATHLETES,startGameWithSeats:startGameWithSeats,draftPick:draftPick,
+    chooseRacer:chooseRacer,rollTurn:rollTurn,nextRace:nextRace,currentPicker:currentPicker,
+    botDraftChoice:botDraftChoice,botPickChoice:botPickChoice,
+    get G(){return G;}};
+}
+</script>
+</body>
+</html>
