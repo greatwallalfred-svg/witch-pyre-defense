@@ -202,6 +202,31 @@
   .btn-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px}
   footer{margin-top:26px;text-align:center;color:var(--dim);font-weight:700;font-size:.86rem;line-height:1.7}
 
+  /* athlete dex */
+  .dex-open{padding:8px 18px;min-height:44px;font-size:.95rem}
+  .dex-overlay{
+    position:fixed;inset:0;z-index:50;background:rgba(20,18,43,.58);
+    display:flex;align-items:center;justify-content:center;padding:18px;
+    padding-bottom:max(18px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .dex-overlay[hidden]{display:none}
+  .dex-panel{width:100%;max-width:920px;max-height:min(88dvh,860px);display:flex;flex-direction:column;overflow:hidden}
+  .dex-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 18px 6px}
+  .dex-head h2{margin:0}
+  .dex-head .count{color:var(--dim);font-weight:800;font-size:.9rem}
+  .dex-head .icon-btn{margin-left:auto}
+  .dex-search-row{padding:8px 18px 4px}
+  .dex-search-row input{
+    width:100%;min-height:46px;border:2.5px solid var(--ink);border-radius:999px;
+    padding:9px 18px;background:var(--surface-alt);color:var(--text);font-weight:700;
+  }
+  .dex-grid{
+    overflow-y:auto;padding:12px 18px 20px;display:grid;gap:12px;
+    grid-template-columns:repeat(auto-fill,minmax(158px,1fr));
+  }
+  .dex-card{padding:12px 10px 10px}
+  .dex-empty{grid-column:1/-1;text-align:center;color:var(--dim);font-weight:800;padding:28px 0}
+
   @media (max-width:760px){
     .pool{grid-template-columns:repeat(2,1fr)}
     .steps{grid-template-columns:1fr}
@@ -211,6 +236,11 @@
     .roll-zone{gap:12px}
     .btn-big{width:100%}
     .setup-actions .btn-big{width:auto;flex:1}
+    .dex-overlay{padding:10px;padding-bottom:max(10px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))}
+    .dex-panel{max-height:92dvh}
+    .dex-grid{grid-template-columns:repeat(2,1fr);padding:10px 12px 16px;gap:10px}
+    .dex-head{padding:14px 14px 4px}
+    .dex-search-row{padding:8px 14px 2px}
   }
   @media (prefers-reduced-motion: reduce){
     .token.bob .ring,.dice-pop{animation:none}
@@ -228,10 +258,25 @@
       <h1>搞怪運動會</h1>
       <p class="sub">選秀揀怪選手 · 四場競速 · 能力連鎖大亂鬥</p>
     </div>
+    <button type="button" class="btn-pop btn-yellow dex-open" onclick="openDex()">選手圖鑑（30 位）</button>
     <span class="gh-badge">GitHub 版 · 同機輪流 + 電腦玩家</span>
   </header>
   <main id="app"></main>
   <footer>選手、名字同畫風為原創版本，玩法致敬桌遊《搞怪運動會》。<br>呢一版係單一檔案，唔使伺服器，放上 GitHub Pages 就有一條 link。</footer>
+</div>
+
+<div id="dexOverlay" class="dex-overlay" hidden onclick="if(event.target===this)closeDex()">
+  <div class="dex-panel sticker" role="dialog" aria-modal="true" aria-labelledby="dexTitle">
+    <div class="dex-head">
+      <h2 id="dexTitle">選手圖鑑</h2>
+      <span class="count" id="dexCount"></span>
+      <button type="button" class="icon-btn" id="dexClose" aria-label="關閉選手圖鑑" onclick="closeDex()">✕</button>
+    </div>
+    <div class="dex-search-row">
+      <input type="search" id="dexSearch" placeholder="搜尋選手名、稱號或能力…" aria-label="搜尋選手" oninput="dexFilter(this.value)">
+    </div>
+    <div class="dex-grid" id="dexGrid"></div>
+  </div>
 </div>
 
 <script>
@@ -806,6 +851,53 @@ function uiLeave(){
 }
 function uiToggleSpeed(){speedFast=!speedFast;render();}
 
+/* ================= 選手圖鑑 ================= */
+var dexLastFocus=null;
+function dexOwnerTag(id){
+  if(!G)return null;
+  var seat=G.seats.filter(function(s){return s.team.indexOf(id)>=0;})[0];
+  if(!seat)return null;
+  var racing=G.racers.some(function(r){return r.athleteId===id&&r.seatId===seat.id;});
+  if(racing&&(G.phase==="race"||G.phase==="raceEnd"||G.phase==="final"))return seat.name+" · 今場出賽";
+  return seat.name+(seat.used.indexOf(id)>=0?" · 已出賽":" 隊中");
+}
+function renderDex(query){
+  var q=(query||"").trim().toLowerCase();
+  var list=ATHLETES.filter(function(a){
+    if(!q)return true;
+    return (a.name+" "+a.title+" "+a.power).toLowerCase().indexOf(q)>=0;
+  });
+  el("dexCount").textContent="顯示 "+list.length+" / "+ATHLETES.length+" 位";
+  el("dexGrid").innerHTML=list.length?list.map(function(a){
+    var stars="★★★★★".slice(0,a.rating)+"☆☆☆☆☆".slice(0,5-a.rating);
+    var tag=dexOwnerTag(a.id);
+    return '<div class="athlete-card dex-card">'+avatarSVG(a,64,false)
+      +'<span class="nm">'+esc(a.name)+'</span><span class="tt">'+esc(a.title)+'</span>'
+      +'<span class="pw">'+esc(a.power)+'</span>'
+      +'<span class="stars" aria-label="評級 '+a.rating+' 星">'+stars+'</span>'
+      +(tag?'<span class="tag">'+esc(tag)+'</span>':"")+'</div>';
+  }).join(""):'<div class="dex-empty">搵唔到符合「'+esc(query)+'」嘅選手，試下其他關鍵字。</div>';
+}
+function openDex(){
+  dexLastFocus=document.activeElement;
+  el("dexOverlay").hidden=false;
+  document.body.style.overflow="hidden";
+  renderDex(el("dexSearch").value);
+  el("dexClose").focus();
+}
+function closeDex(){
+  el("dexOverlay").hidden=true;
+  document.body.style.overflow="";
+  if(dexLastFocus&&dexLastFocus.focus)dexLastFocus.focus();
+  dexLastFocus=null;
+}
+function dexFilter(value){renderDex(value);}
+if(typeof document!=="undefined"){
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&!el("dexOverlay").hidden)closeDex();
+  });
+}
+
 /* ================= 畫面 ================= */
 function render(){
   if(screen==="setup"){el("app").innerHTML=setupHTML();return;}
@@ -1040,6 +1132,7 @@ function finalHTML(){
 }
 function gameHTML(){
   var toolbar='<div class="toolbar">'
+    +'<button type="button" class="tool-btn" onclick="openDex()">選手圖鑑</button>'
     +'<button type="button" class="tool-btn" onclick="uiToggleSpeed()">速度：'+(speedFast?"快速":"正常")+'</button>'
     +'<span class="spacer"></span>'
     +'<button type="button" class="tool-btn" onclick="uiLeave()">'+(leaveArmed?"真係離開呢局？":"離開呢局")+'</button>'
