@@ -173,6 +173,36 @@
   @keyframes token-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
   .token .tripped-svg{transform:rotate(78deg)}
   .track-scale{display:flex;justify-content:space-between;color:var(--dim);font-weight:800;font-size:.8rem;margin-top:4px}
+  .board-wrap{padding:14px;margin-bottom:12px;background:linear-gradient(145deg,var(--surface-alt),var(--surface))}
+  .board-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-weight:900}
+  .board-title .route{color:var(--dim);font-size:.86rem}
+  .board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+  .board-cell{position:relative;min-height:82px;border:3px solid var(--ink);border-radius:14px;background:var(--track);padding:20px 4px 5px;overflow:hidden}
+  .board-cell:nth-child(odd){background:color-mix(in srgb,var(--track) 78%,var(--surface))}
+  .board-cell.start{background:#bfe8c9}
+  .board-cell.finish{background:repeating-conic-gradient(#fff 0% 25%,#1d1a2e 0% 50%) 0 0/18px 18px}
+  .board-cell.finish .cell-num,.board-cell.finish .cell-label{background:#fff;color:#1d1a2e;border-radius:999px;padding:1px 6px}
+  .board-cell.podium{display:grid;place-items:center;background:var(--yellow);color:#1d1a2e;font-weight:900;text-align:center;padding:8px 4px}
+  .cell-num{position:absolute;top:4px;left:6px;font-size:.72rem;font-weight:900;color:var(--dim);font-variant-numeric:tabular-nums}
+  .cell-label{position:absolute;top:4px;right:6px;font-size:.72rem;font-weight:900}
+  .cell-mark{position:absolute;right:6px;bottom:4px;font-size:1rem;font-weight:900;opacity:.9}
+  .cell-mark.star{color:#d9930d}.cell-mark.rock{color:#6b6b7a}.cell-mark.arrow{color:var(--teal)}
+  .cell-tokens{display:flex;flex-wrap:wrap;gap:3px;align-items:center;justify-content:center;min-height:42px}
+  .board-token{position:relative;filter:drop-shadow(2px 2px 0 rgba(20,18,43,.4))}
+  .board-token .ring{border:3px solid var(--seat);border-radius:50%;background:var(--surface);width:42px;height:42px;display:grid;place-items:center;overflow:hidden}
+  .board-token.active .ring{animation:token-bob .7s ease-in-out infinite;outline:3px solid var(--yellow)}
+  .board-token .tripped-svg{transform:rotate(78deg)}
+  .board-token .token-medal{position:absolute;right:-5px;top:-7px;background:var(--yellow);border:2px solid var(--ink);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:.68rem;font-weight:900;color:#1d1a2e}
+  .racer-status{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:12px}
+  .racer-chip{display:flex;align-items:center;gap:8px;padding:8px 10px;font-weight:900}
+  .racer-chip.active{outline:3px solid var(--yellow);outline-offset:1px}
+  .racer-chip .owner{color:var(--dim);font-size:.84rem}
+  .racer-chip .pos{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+  @media (max-width:640px){
+    .board-wrap{padding:9px}.board{gap:4px}.board-cell{min-height:64px;border-width:2px;border-radius:10px;padding-top:17px}
+    .cell-num{left:4px}.cell-label{right:4px;font-size:.62rem}.cell-mark{right:4px;font-size:.82rem}
+    .cell-tokens{min-height:34px}.board-token .ring{width:32px;height:32px;border-width:2px}
+  }
 
   .roll-zone{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 18px;margin-bottom:14px}
   .dice-row{display:flex;gap:8px;align-items:center;min-height:58px}
@@ -994,7 +1024,7 @@ function rulesHTML(){
   return '<details class="rules"><summary>點玩？睇規則</summary><div class="rules-body">'
   +'<ul>'
   +'<li><strong>選秀：</strong>2–6 人，蛇形選秀兩輪，每人揀 4 位怪選手組成隊伍，每位選手都有一個怪能力。</li>'
-  +'<li><strong>四場競速：</strong>一般、狂野賽道交替。每場秘密派一位未跑過嘅選手出賽，齊人揭曉；輪流擲骰前進，能力會自動連鎖結算——跌倒、超越、交換位置乜都有。</li>'
+  +'<li><strong>四場競速：</strong>所有選手喺同一張蛇形地圖上面跑，一般、狂野賽道交替。每場秘密派一位未跑過嘅選手出賽，齊人揭曉；輪流擲骰前進，能力會自動連鎖結算——跌倒、超越、交換位置乜都有。</li>'
   +'<li><strong>跌倒：</strong>跌倒嘅選手下回合跳過主動移動，起身再跑。</li>'
   +'<li><strong>狂野賽道：</strong>★ 星星格 +1 分（星星貓頭鷹 +2）、✕ 石頭格跌倒、➜ 箭頭格照箭頭移動。</li>'
   +'<li><strong>計分：</strong>頭兩名衝線攞金、銀牌，越後嘅比賽分數越高；兩人比賽就第一名金牌、另一位銀牌。四場加埋最高分就係總冠軍。</li>'
@@ -1127,35 +1157,67 @@ function pickHTML(){
   return head+'<p style="font-weight:900;font-size:1.05rem;margin:0 0 12px">'+esc(seat.name)+'，揀一位出賽（跑過嘅唔可以再派）：</p>'
     +'<div class="pool">'+cards+'</div>';
 }
-function laneHTML(r){
-  var seat=seatById(r.seatId), a=BY_ID[r.athleteId];
-  var pos=(displayPos[r.seatId]!==undefined)?displayPos[r.seatId]:r.pos;
-  var tripped=!!displayTripped[r.seatId];
-  var active=G.phase==="race"&&G.turnSeatId===r.seatId&&!playing;
-  var medal=r.place===1?'<span class="medal gold">金牌</span>':(r.place===2?'<span class="medal silver">銀牌</span>':"");
-  var marks="";
-  if(trackFor(G.raceIndex)==="wild"){
-    marks=Object.keys(WILD).map(function(k){
-      var p=Number(k), sp=WILD[k];
+function boardHTML(){
+  var wild=trackFor(G.raceIndex)==="wild";
+  var byPos={};
+  G.racers.forEach(function(r){
+    var pos=(displayPos[r.seatId]!==undefined)?displayPos[r.seatId]:r.pos;
+    var cell=Math.max(0,Math.min(FINISH,pos));
+    if(!byPos[cell])byPos[cell]=[];
+    byPos[cell].push(r);
+  });
+  var order=[];
+  for(var row=0;row<4;row++){
+    var cols=[0,1,2,3,4,5,6,7];
+    if(row%2===1)cols.reverse();
+    cols.forEach(function(col){order.push(row*8+col);});
+  }
+  var cells=order.map(function(cell){
+    if(cell>FINISH){
+      return '<div class="board-cell podium" aria-label="頒獎台">🏆<br>頒獎台</div>';
+    }
+    var sp=wild?WILD[cell]:null;
+    var mark="";
+    if(sp){
       var ch=sp.kind==="star"?"★":(sp.kind==="rock"?"✕":(sp.delta>0?"➜":"⬅"));
       var label=sp.kind==="star"?"星星格":(sp.kind==="rock"?"石頭格":"箭頭格");
-      return '<span class="mark '+sp.kind+'" title="第 '+p+' 格 · '+label+'" style="left:calc(18px + (100% - 36px) * '+(p/FINISH)+')">'+ch+'</span>';
+      mark='<span class="cell-mark '+sp.kind+'" title="第 '+cell+' 格 · '+label+'">'+ch+'</span>';
+    }
+    var tokens=(byPos[cell]||[]).map(function(r){
+      var seat=seatById(r.seatId), a=BY_ID[r.athleteId];
+      var tripped=!!displayTripped[r.seatId];
+      var active=G.phase==="race"&&G.turnSeatId===r.seatId&&!playing;
+      var medal=r.place===1?'<span class="token-medal">金</span>':(r.place===2?'<span class="token-medal">銀</span>':"");
+      return '<span class="board-token'+(active?" active":"")+'" style="--seat:'+seat.color+'" title="'+esc(a.name)+'（'+esc(seat.name)+'）">'
+        +'<span class="ring">'+avatarSVG(a,38,tripped)+'</span>'+medal+'</span>';
     }).join("");
-  }
-  return '<div class="lane sticker-sm'+(active?" active":"")+'">'
-    +'<div class="lane-label">'+avatarSVG(a,40,tripped)
-    +'<span>'+esc(a.name)+'</span><span class="owner">'+esc(seat.name)+(seat.isBot?"（電腦）":"")+'</span>'
-    +medal+(tripped?'<span class="trip-tag">跌倒咗</span>':"")
-    +'<span class="pos">第 '+pos+' / '+FINISH+' 格</span></div>'
-    +'<div class="track">'+marks+'<div class="finish-strip"></div>'
-    +'<div class="token'+(active?" bob":"")+'" style="--seat:'+seat.color+';left:calc(18px + (100% - 36px) * '+(pos/FINISH)+')">'
-    +'<div class="ring">'+avatarSVG(a,40,tripped)+'</div></div></div>'
-    +'<div class="track-scale"><span>起點</span><span>終點 '+FINISH+'</span></div></div>';
+    var cls="board-cell"+(cell===0?" start":(cell===FINISH?" finish":""));
+    var label=cell===0?'<span class="cell-label">起點</span>':(cell===FINISH?'<span class="cell-label">終點</span>':"");
+    return '<div class="'+cls+'" aria-label="第 '+cell+' 格"><span class="cell-num">'+cell+'</span>'+label
+      +'<div class="cell-tokens">'+tokens+'</div>'+mark+'</div>';
+  }).join("");
+  return '<section class="board-wrap sticker" aria-label="同一張比賽地圖">'
+    +'<div class="board-title"><span>🗺️ 同一張地圖</span><span class="route">起點 0 → 蛇形行到終點 '+FINISH+'，所有選手共用同一條路</span></div>'
+    +'<div class="board">'+cells+'</div></section>';
+}
+function racerStatusHTML(){
+  var chips=G.racers.map(function(r){
+    var seat=seatById(r.seatId), a=BY_ID[r.athleteId];
+    var pos=(displayPos[r.seatId]!==undefined)?displayPos[r.seatId]:r.pos;
+    var tripped=!!displayTripped[r.seatId];
+    var active=G.phase==="race"&&G.turnSeatId===r.seatId&&!playing;
+    var medal=r.place===1?'<span class="medal gold">金牌</span>':(r.place===2?'<span class="medal silver">銀牌</span>':"");
+    return '<div class="racer-chip sticker-sm'+(active?" active":"")+'">'+avatarSVG(a,36,tripped)
+      +'<span>'+esc(a.name)+'<br><span class="owner">'+esc(seat.name)+(seat.isBot?"（電腦）":"")+'</span></span>'
+      +medal+(tripped?'<span class="trip-tag">跌倒咗</span>':"")
+      +'<span class="pos">第 '+pos+' 格</span></div>';
+  }).join("");
+  return '<div class="racer-status">'+chips+'</div>';
 }
 function raceHTML(){
   var wild=trackFor(G.raceIndex)==="wild";
   var turn=seatById(G.turnSeatId);
-  var lanes=G.racers.map(laneHTML).join("");
+  var lanes=boardHTML()+racerStatusHTML();
   var dice=displayDice?displayDice.map(function(v){return diceSVG(v,56);}).join(""):'<span class="dim" style="font-weight:800">未擲骰</span>';
   var turnText,btn="";
   if(G.phase==="raceEnd"||G.phase==="final"){
