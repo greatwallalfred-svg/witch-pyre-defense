@@ -283,6 +283,8 @@
   .player-row{display:flex;align-items:center;gap:10px;padding:11px 13px;flex-wrap:wrap}
   .player-row .status{margin-left:auto;font-weight:900;color:var(--dim)}
   .player-row .status.on{color:#16833a}
+  .bot-rename{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .bot-rename input{width:150px;min-height:38px;border:2.5px solid var(--ink);border-radius:999px;padding:6px 11px;background:var(--surface);color:var(--text);font-weight:800}
   .host-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
   .host-controls select{min-height:44px;border:2.5px solid var(--ink);border-radius:999px;padding:8px 13px;background:var(--surface);font-weight:900}
   .online-banner{padding:12px 16px;margin-bottom:12px;font-weight:900;line-height:1.55}
@@ -1642,6 +1644,12 @@ async function shareJoinLink(){
   }
   copyJoinLink();
 }
+function renameBot(seatId){
+  var input=document.getElementById("botName-"+seatId);
+  var name=input?input.value.trim():"";
+  if(!name){online.message="電腦玩家個名唔可以空白。";render();return;}
+  sendOnlineAction({type:"renameBot",seatId:seatId,name:name});
+}
 function lobbyHTML(){
   var room=online.room||{code:online.roomCode,capacity:online.capacity,locked:false,phase:"lobby"};
   var link=joinLink(room.code);
@@ -1650,11 +1658,14 @@ function lobbyHTML(){
     var tags=(seat.isHost?' <span class="bot-tag">房主</span>':"")+(seat.isBot?' <span class="bot-tag">電腦</span>':"");
     var removeBot=online.isHost&&seat.isBot
       ?'<button type="button" class="tool-btn" onclick="sendOnlineAction({type:\'removeBot\',seatId:\''+seat.id+'\'})">移除</button>':"";
+    var renameBot=online.isHost&&seat.isBot
+      ?'<span class="bot-rename"><input id="botName-'+seat.id+'" type="text" maxlength="16" value="'+esc(seat.name)+'" aria-label="電腦玩家新名" onkeydown="if(event.key===\'Enter\')renameBot(\''+seat.id+'\')">'
+        +'<button type="button" class="tool-btn" onclick="renameBot(\''+seat.id+'\')">改名</button></span>':"";
     return '<div class="player-row sticker-sm"><span class="seat-dot" style="background:'+seat.color+'"></span>'
       +'<strong>'+esc(seat.name)+'</strong>'+tags
       +(seat.id===online.seatId?' <span class="bot-tag">你</span>':"")
       +'<span class="status '+(seat.connected?"on":"")+'">'+(seat.connected?"已連線":"未連線")+'</span>'
-      +removeBot+'</div>';
+      +renameBot+removeBot+'</div>';
   }).join("");
   var emptyCount=Math.max(0,room.capacity-online.seats.length);
   var emptyRows="";
