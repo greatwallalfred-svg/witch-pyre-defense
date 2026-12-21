@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>狼月 · 網上入房版</title>
+<script>window.WOLFMOON_API_BASE = "https://wolfmoon-rooms.greatwallalfred.workers.dev";</script>
+<script src="vendor/qrcode.js"></script>
+<style>
+  :root{
+    --bg:#141a33; --bg2:#1d2547; --surface:#232c52; --surface-alt:#2b3560;
+    --ink:#0d1024; --text:#f4f1e6; --dim:#b9bedd; --accent:#e63a2e; --yellow:#ffd23f;
+    --teal:#2ec4b6; --card:#f7f0d8; --card-ink:#23203a; --line:#454f83;
+    --shadow:0 4px 0 rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%,#39457e 0%,transparent 60%),
+               radial-gradient(900px 500px at 0% 110%,#2b2a5e 0%,transparent 55%),var(--bg);
+    color:var(--text);min-height:100vh;padding:18px 14px max(28px,env(safe-area-inset-bottom))}
+  .wrap{max-width:980px;margin:0 auto}
+  header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  header.top h1{margin:0;font-size:clamp(1.6rem,5vw,2.4rem);letter-spacing:.02em}
+  .sub{color:var(--dim);font-weight:700;margin:2px 0 0}
+  .badge{background:var(--yellow);color:#1d1a2e;border:2.5px solid var(--ink);border-radius:999px;
+    padding:3px 12px;font-weight:900;font-size:.82rem;box-shadow:var(--shadow)}
+  .panel{background:var(--surface);border:3px solid var(--ink);border-radius:18px;
+    padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .panel h2{margin-top:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  label{font-weight:900;display:block;margin:10px 0 5px}
+  input[type=text],select{width:100%;min-height:46px;border:2.5px solid var(--ink);border-radius:12px;
+    padding:9px 12px;background:var(--bg2);color:var(--text);font-weight:800;font-size:1rem}
+  .btn-pop{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;
+    border:3px solid var(--ink);border-radius:999px;padding:9px 18px;background:var(--surface-alt);
+    color:var(--text);font-weight:900;font-size:1rem;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+  .btn-pop:active{transform:translateY(2px);box-shadow:none}
+  .btn-pop:disabled{opacity:.45;cursor:not-allowed}
+  .btn-red{background:var(--accent);color:#fff}
+  .btn-yellow{background:var(--yellow);color:#1d1a2e}
+  .btn-teal{background:var(--teal);color:#0d2b28}
+  .btn-big{font-size:1.12rem;padding:12px 26px}
+  .tool-btn{min-height:38px;border:2.5px solid var(--ink);border-radius:999px;padding:6px 14px;
+    background:var(--surface-alt);color:var(--text);font-weight:900;cursor:pointer}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .dim{color:var(--dim)}
+  .banner{background:var(--yellow);color:#1d1a2e;border:3px solid var(--ink);border-radius:14px;
+    padding:12px 16px;margin-bottom:14px;font-weight:900;line-height:1.55;box-shadow:var(--shadow)}
+  .banner.teal{background:var(--teal);color:#0d2b28}
+  .notice{background:#3a2f5e;border:2.5px dashed var(--yellow);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-weight:800;line-height:1.55}
+  /* lobby */
+  .room-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .room-code{font-size:1.7rem;font-weight:900;letter-spacing:.08em}
+  .connection-pill{border:2.5px solid var(--ink);border-radius:999px;padding:3px 12px;font-weight:900;font-size:.85rem;background:var(--surface-alt)}
+  .connection-pill.ok{background:#b9f2c7;color:#17351f}
+  .connection-pill.bad{background:#f6c1bb;color:#5e1710}
+  .lobby-grid{display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:16px;align-items:start}
+  @media (max-width:760px){.lobby-grid{grid-template-columns:1fr}}
+  .qr-box{padding:16px;text-align:center;background:var(--surface-alt);border:3px solid var(--ink);border-radius:16px}
+  .qr-box svg{width:min(280px,78vw);height:auto;display:block;margin:0 auto 12px;background:#fff;border:3px solid var(--ink);border-radius:14px}
+  .share-link{word-break:break-all;background:var(--bg2);border:2px solid var(--ink);border-radius:10px;padding:9px 11px;font-weight:700;font-size:.88rem;margin-bottom:12px}
+  .player-list{display:grid;gap:10px;margin-bottom:14px}
+  .player-row{display:flex;align-items:center;gap:10px;padding:11px 13px;flex-wrap:wrap;
+    background:var(--surface-alt);border:2.5px solid var(--ink);border-radius:14px}
+  .player-row .status{margin-left:auto;font-weight:900;color:var(--dim)}
+  .player-row .status.on{color:#7ee2a0}
+  .seat-dot{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--ink);flex:none}
+  .bot-tag{font-size:.72rem;background:var(--yellow);color:#1d1a2e;border:2px solid var(--ink);border-radius:999px;padding:1px 8px;font-weight:900}
+  .bot-rename{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .bot-rename input{width:150px;min-height:38px;border:2.5px solid var(--ink);border-radius:999px;padding:6px 11px;background:var(--bg2);color:var(--text);font-weight:800}
+  .host-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .host-controls select{width:auto;min-height:44px;border-radius:999px}
+  /* game table */
+  .table-head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .stat-chip{background:var(--surface-alt);border:2.5px solid var(--ink);border-radius:999px;padding:5px 13px;font-weight:900}
+  .players{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;margin-bottom:14px}
+  .seat-card{background:var(--surface);border:3px solid var(--ink);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
+  .seat-card.turn{outline:4px solid var(--yellow);outline-offset:1px}
+  .seat-card.dead{opacity:.55}
+  .seat-card.me{border-color:var(--teal)}
+  .seat-name{display:flex;align-items:center;gap:8px;font-weight:900;flex-wrap:wrap}
+  .seat-meta{color:var(--dim);font-weight:800;font-size:.86rem;margin-top:4px;line-height:1.5}
+  .display-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:30px}
+  .mini-card{background:var(--card);color:var(--card-ink);border:2px solid var(--ink);border-radius:9px;
+    padding:3px 8px;font-weight:900;font-size:.84rem}
+  .mini-card.high{background:var(--yellow)}
+  .center-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+  .center-card{width:64px;height:90px;border-radius:12px;border:3px solid var(--ink);
+    background:repeating-linear-gradient(45deg,#39457e 0 10px,#2b3560 10px 20px);
+    display:grid;place-items:center;font-size:1.7rem;box-shadow:var(--shadow)}
+  button.center-card{cursor:pointer;color:var(--text)}
+  button.center-card:hover{outline:3px solid var(--yellow)}
+  .center-card.empty{opacity:.3}
+  .hand{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
+  .hand-card{width:138px;min-height:188px;background:var(--card);color:var(--card-ink);
+    border:3px solid var(--ink);border-radius:16px;padding:12px;text-align:left;cursor:pointer;
+    box-shadow:var(--shadow);font-family:inherit}
+  .hand-card .icon{font-size:2.3rem;line-height:1.1}
+  .hand-card .value{font-size:1.5rem;font-weight:900}
+  .hand-card .rname{font-weight:900;font-size:1.08rem}
+  .hand-card .ren{color:#6a6486;font-weight:800;font-size:.78rem}
+  .hand-card .effect{font-size:.82rem;line-height:1.45;margin-top:6px;font-weight:700}
+  .hand-card.selected{outline:4px solid var(--accent);outline-offset:2px;transform:translateY(-4px)}
+  .hand-card:disabled{cursor:default;opacity:.92}
+  .picker{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .chip{border:2.5px solid var(--ink);border-radius:999px;padding:7px 14px;background:var(--surface-alt);
+    color:var(--text);font-weight:900;cursor:pointer;min-height:40px}
+  .chip.on{background:var(--yellow);color:#1d1a2e}
+  .chip:disabled{opacity:.4;cursor:not-allowed}
+  .log{max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;line-height:1.55;font-weight:700}
+  .dex-overlay{position:fixed;inset:0;background:rgba(8,10,26,.78);z-index:50;overflow-y:auto;padding:18px 12px}
+  .dex-box{max-width:860px;margin:0 auto;background:var(--surface);border:3px solid var(--ink);border-radius:18px;padding:18px}
+  .dex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px;margin-top:12px}
+  .dex-card{background:var(--card);color:var(--card-ink);border:2.5px solid var(--ink);border-radius:14px;padding:11px}
+  .dex-card .effect{font-size:.84rem;line-height:1.45;font-weight:700;margin-top:5px}
+  .rules li{line-height:1.65;margin-bottom:6px;font-weight:700}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0}
+  .step{background:var(--surface-alt);border:2.5px solid var(--ink);border-radius:14px;padding:13px;font-weight:800;line-height:1.55}
+  .step .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;border:2.5px solid var(--ink);font-weight:900;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>🌕 狼月</h1>
+      <p class="sub">情書式出牌 · 狼人式猜疑 · 3–6 人網上入房</p>
+    </div>
+    <span style="flex:1"></span>
+    <span class="badge">網上入房 · QR code 分享</span>
+    <button type="button" class="tool-btn" onclick="openDex()">📖 角色圖鑑</button>
+    <button type="button" class="tool-btn" onclick="openRules()">玩法</button>
+  </header>
+  <main id="app"></main>
+  <div id="overlay"></div>
+</div>
+<script>
+"use strict";
+var ROLES={
+  assassin:{name:"刺客",en:"Assassin",value:0,count:1,icon:"🗡️",effect:"指定一位玩家，猜兩個數值；猜中其中一個，對方淘汰。"},
+  beggarKing:{name:"乞丐王",en:"Beggar King",value:0,count:1,icon:"👑",effect:"牌堆耗盡結算時，若場上有最終數值 8 或 9，乞丐王獨自獲勝。"},
+  villager:{name:"村民",en:"Villager",value:1,count:4,icon:"🧑‍🌾",effect:"指定一位玩家猜一個數值；猜中對方手牌數值，對方淘汰。"},
+  servant:{name:"僕人",en:"Servant",value:1,count:1,icon:"🛎️",effect:"回合結束時可棄置自己展示區一張牌，換取額外回合。"},
+  drunkard:{name:"醉漢",en:"Drunkard",value:1,count:1,icon:"🍺",effect:"查看所有玩家手牌，然後將手牌洗勻重新派發。"},
+  seer:{name:"預言家",en:"Seer",value:2,count:1,icon:"🔮",effect:"秘密查看一位玩家的手牌。"},
+  taxCollector:{name:"稅吏",en:"Tax Collector",value:2,count:1,icon:"🧾",effect:"指定一位玩家；若其手牌數值是 0 或 1，對方淘汰。"},
+  inquisitor:{name:"審判官",en:"Inquisitor",value:2,count:1,icon:"⚖️",effect:"指定一位玩家；若其手牌數值是 9 或 10，對方淘汰。"},
+  vampire:{name:"吸血鬼",en:"Vampire",value:2,count:1,icon:"🧛",effect:"打出時若自己展示區已有至少兩張數值 7 或以上的牌，立即獲勝。"},
+  girl:{name:"少女",en:"Girl",value:3,count:1,icon:"🌸",effect:"可與一位玩家比較手牌，數值較高者淘汰。"},
+  merchant:{name:"商人",en:"Merchant",value:3,count:1,icon:"💰",effect:"留在展示區時，牌堆耗盡結算最終數值 +2。"},
+  nightWatchman:{name:"守夜人",en:"Night Watchman",value:3,count:1,icon:"🏮",effect:"拿起中央三張牌，連同手牌四選一保留，其餘三張洗勻放回中央。"},
+  barkeeper:{name:"酒保",en:"Barkeeper",value:3,count:1,icon:"🍻",effect:"可與一位玩家比較手牌，數值較低者淘汰。"},
+  bodyguard:{name:"保鏢",en:"Bodyguard",value:4,count:2,icon:"🛡️",effect:"直到自己下一個回合開始前，不受其他玩家卡牌效果影響。"},
+  witch:{name:"女巫",en:"Witch",value:4,count:1,icon:"🧙‍♀️",effect:"可復活一位已淘汰玩家；復活者抽一張牌並獲得女巫標記，可共同獲勝。"},
+  frankenstein:{name:"科學怪人",en:"Frankenstein's Monster",value:4,count:1,icon:"🧟",effect:"牌堆耗盡結算時，手牌數值等於自己展示區最低加最高數值。"},
+  bountyHunter:{name:"賞金獵人",en:"Bounty Hunter",value:5,count:1,icon:"🎯",effect:"指定一位玩家將手牌放入展示區並抽新牌；若是市長或狼人，對方淘汰。"},
+  traitor:{name:"叛徒",en:"Traitor",value:5,count:1,icon:"🎭",effect:"只有第三張月亮牌出現、狼人獲勝時，才可與狼人共同獲勝。"},
+  gravedigger:{name:"掘墓人",en:"Gravedigger",value:6,count:1,icon:"⛏️",effect:"從展示區拿一張牌（狼人除外）加入手牌，然後必須打出一張牌並結算效果。"},
+  pickpocket:{name:"扒手",en:"Pickpocket",value:6,count:1,icon:"🖐️",effect:"指定兩位玩家，交換他們的手牌。"},
+  thief:{name:"小偷",en:"Thief",value:7,count:1,icon:"🦝",effect:"與一位玩家交換手牌，然後獲得額外回合。"},
+  spy:{name:"間諜",en:"Spy",value:7,count:1,icon:"🕵️",effect:"刺客或村民猜錯你時可反應：淘汰攻擊者，拿走其手牌，間諜放入展示區。"},
+  alchemist:{name:"煉金術士",en:"Alchemist",value:8,count:1,icon:"⚗️",effect:"被其他玩家淘汰時可棄置煉金術士到展示區，抽新牌保命。"},
+  schemer:{name:"陰謀家",en:"Schemer",value:8,count:1,icon:"🦊",effect:"被其他玩家淘汰時，攻擊者同時淘汰。"},
+  mayor:{name:"市長",en:"Mayor",value:9,count:1,icon:"🎩",effect:"市長一旦進入展示區，持有者即被淘汰。"},
+  werewolf:{name:"狼人",en:"Werewolf",value:10,count:1,icon:"🐺",effect:"狼人一旦進入展示區，持有者即被淘汰；第三張月亮出現時持有狼人者獲勝。"}
+};
+var MOON_NAMES={sitting:"🌙 坐月",howling:"🌕 嚎月",werewolfMoon:"🐺🌕 狼人月"};
+function el(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function cleanRoomCode(v){return String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
+function formatRoomCode(code){code=cleanRoomCode(code);return code.length===10?code.slice(0,5)+"-"+code.slice(5):code;}
+function apiBase(){
+  if(window.WOLFMOON_API_BASE)return String(window.WOLFMOON_API_BASE).replace(/\/$/,"");
+  if(location.protocol==="http:"||location.protocol==="https:")return location.origin;
+  return "";
+}
+function joinLink(code){
+  var url=new URL(location.href);
+  url.search="";url.hash="";
+  url.searchParams.set("room",cleanRoomCode(code));
+  return url.toString();
+}
+var initialRoomCode=cleanRoomCode(new URLSearchParams(location.search).get("room")||"");
+var screen="setup";
+var G=null;
+var leaveArmed=false;
+var uiSel={uid:null,targetId:null,targetId2:null,guesses:[],useEffect:true,displayUid:null};
+var online={
+  name:localStorage.getItem("wolfmoon-name")||"",
+  capacity:4,botCount:2,joinCode:initialRoomCode,
+  roomCode:"",seatId:null,token:null,room:null,seats:[],
+  isHost:false,canControl:false,status:"idle",message:"",
+  ws:null,intentionalClose:false,reconnectTimer:null,reconnectAttempts:0,
+  qrLink:"",qrSvg:""
+};
+function saveOnlineName(name){online.name=name;try{localStorage.setItem("wolfmoon-name",name);}catch(e){}}
+function saveOnlineSession(){
+  try{localStorage.setItem("wolfmoon-session",JSON.stringify({roomCode:online.roomCode,seatId:online.seatId,token:online.token,name:online.name}));}catch(e){}
+}
+function loadOnlineSession(){
+  try{return JSON.parse(localStorage.getItem("wolfmoon-session")||"null");}catch(e){return null;}
+}
+function clearOnlineSession(){try{localStorage.removeItem("wolfmoon-session");}catch(e){}}
+function resetSel(){uiSel={uid:null,targetId:null,targetId2:null,guesses:[],useEffect:true,displayUid:null};}
+
+function rulesHTML(){
+  return '<section class="panel"><h2>玩法</h2><ul class="rules">'
+    +'<li><strong>目標：</strong>每局攞一個月亮標記；3–4 人先攞 3 個、5–6 人先攞 2 個嘅玩家成為總冠軍。</li>'
+    +'<li><strong>開局：</strong>每人一張手牌，中央三張暗牌，牌堆入面藏有三張月亮牌同狼人。</li>'
+    +'<li><strong>輪到你二選一：</strong>A）抽一張牌，然後打出一張並結算效果；B）攞一張中央牌，再放回一張手牌到中央。</li>'
+    +'<li><strong>月亮牌：</strong>抽到要揭開並獲得額外回合。第三張月亮出現時，持有狼人者獲勝，持有叛徒者共同獲勝；冇人有狼人就抽牌者繼續。</li>'
+    +'<li><strong>淘汰：</strong>手牌公開放入展示區。市長或狼人一旦進入展示區，持有者即淘汰。最後生存者獲勝。</li>'
+    +'<li><strong>牌堆耗盡：</strong>比較生存者最終數值（商人在展示區 +2；科學怪人等於展示區最低加最高；場上有 8/9 時乞丐王獨自獲勝）。</li>'
+    +'<li><strong>保鏢：</strong>受保護玩家唔可以被其他人指定。女巫復活嘅玩家有女巫標記，可共同獲勝（乞丐王獨自獲勝除外）。</li>'
+    +'</ul><div class="btn-row"><button type="button" class="btn-pop btn-yellow" onclick="openDex()">📖 睇角色圖鑑</button></div></section>';
+}
+function setupHTML(){
+  var invite=initialRoomCode&&initialRoomCode.length===10;
+  var msg=online.message?'<div class="banner" role="alert">'+esc(online.message)+'</div>':"";
+  return msg
+    +(invite?'<div class="banner teal">你收到一間房嘅邀請（房號 '+esc(formatRoomCode(initialRoomCode))+'），輸入你個名就入得房。</div>':"")
+    +'<div class="grid2">'
+    +'<section class="panel"><h2>開新房</h2>'
+    +'<label for="onlineName">你個名</label><input id="onlineName" type="text" maxlength="16" value="'+esc(online.name)+'" placeholder="例如 Alfred" oninput="saveOnlineName(this.value)">'
+    +'<label for="onlineCapacity">房間人數上限</label><select id="onlineCapacity" onchange="onlineCapacityInput(this.value)">'
+    +[3,4,5,6].map(function(n){return '<option value="'+n+'"'+(online.capacity===n?" selected":"")+'>'+n+' 人</option>';}).join("")+'</select>'
+    +'<label for="onlineBots">一開房先加幾多電腦玩家</label><select id="onlineBots" onchange="online.botCount=Number(this.value)">'
+    +[0,1,2,3,4,5].map(function(n){return '<option value="'+n+'"'+(online.botCount===n?" selected":"")+(n>online.capacity-1?" disabled":"")+'>'+n+' 位</option>';}).join("")+'</select>'
+    +'<p class="dim" style="font-weight:800;line-height:1.6">《狼月》要 3–6 人。自己一個玩就加至少 2 位電腦玩家。</p>'
+    +'<div class="btn-row"><button type="button" class="btn-pop btn-red btn-big" onclick="createOnlineRoom()">開房</button></div></section>'
+    +'<section class="panel"><h2>入房</h2>'
+    +'<label for="joinName">你個名</label><input id="joinName" type="text" maxlength="16" value="'+esc(online.name)+'" placeholder="例如 朋友" oninput="saveOnlineName(this.value)">'
+    +'<label for="joinCode">房號</label><input id="joinCode" type="text" maxlength="11" value="'+esc(formatRoomCode(online.joinCode))+'" placeholder="ABCDE-FGHJK" oninput="online.joinCode=cleanRoomCode(this.value)">'
+    +'<div class="btn-row"><button type="button" class="btn-pop btn-teal btn-big" onclick="joinOnlineRoom()">入房</button></div>'
+    +'<div class="steps"><div class="step"><span class="n">1</span><p><strong>開房</strong><br>房主揀人數同電腦玩家。</p></div>'
+    +'<div class="step"><span class="n">2</span><p><strong>掃 QR code</strong><br>朋友掃描或者撳 link 入房。</p></div>'
+    +'<div class="step"><span class="n">3</span><p><strong>月下猜疑</strong><br>抽牌出牌，估邊個揸住狼人。</p></div></div>'
+    +'</section></div>'+rulesHTML();
+}
+function onlineCapacityInput(value){
+  online.capacity=Number(value);
+  if(online.botCount>online.capacity-1)online.botCount=Math.max(0,online.capacity-1);
+  render();
+}
+function readOnlineName(inputId){
+  var input=el(inputId);
+  var name=(input?input.value:online.name).trim();
+  if(!name||[...name].length>16){online.message="請輸入 1–16 個字嘅玩家名。";render();return null;}
+  saveOnlineName(name);return name;
+}
+async function onlineApi(path,body){
+  var base=apiBase();
+  if(!base)throw new Error("網上房間伺服器未設定好。");
+  var response=await fetch(base+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  var data=await response.json().catch(function(){return {};});
+  if(!response.ok)throw new Error((data.error&&data.error.message)||"連唔到房間伺服器。");
+  return data;
+}
+async function createOnlineRoom(){
+  var name=readOnlineName("onlineName");if(!name)return;
+  online.status="connecting";online.message="開緊房……";render();
+  try{
+    var result=await onlineApi("/api/rooms",{name:name,capacity:online.capacity,botCount:online.botCount});
+    acceptOnlineSession(result,name);
+  }catch(error){online.status="idle";online.message=error.message||"開唔到房。";render();}
+}
+async function joinOnlineRoom(){
+  var name=readOnlineName("joinName");if(!name)return;
+  var code=cleanRoomCode(el("joinCode")?el("joinCode").value:online.joinCode);
+  if(code.length!==10){online.message="房號要係 10 個英文字母或數字。";render();return;}
+  online.status="connecting";online.message="入緊房……";render();
+  try{
+    var result=await onlineApi("/api/rooms/"+encodeURIComponent(code)+"/join",{name:name});
+    acceptOnlineSession(result,name);
+  }catch(error){online.status="idle";online.message=error.message||"入唔到房。";render();}
+}
+function acceptOnlineSession(result,name){
+  online.roomCode=cleanRoomCode(result.roomCode);
+  online.joinCode=online.roomCode;
+  online.seatId=result.seatId;online.token=result.token;online.name=name;online.message="";
+  saveOnlineSession();
+  try{var url=new URL(location.href);url.searchParams.set("room",online.roomCode);history.replaceState(null,"",url.toString());}catch(e){}
+  connectOnlineSocket();
+}
+function reconnectSavedSession(){
+  var saved=loadOnlineSession();
+  if(!saved||!saved.roomCode||!saved.seatId||!saved.token)return false;
+  if(initialRoomCode&&cleanRoomCode(saved.roomCode)!==initialRoomCode)return false;
+  online.roomCode=cleanRoomCode(saved.roomCode);
+  online.seatId=saved.seatId;online.token=saved.token;online.name=saved.name||online.name;
+  connectOnlineSocket();
+  return true;
+}
+function connectOnlineSocket(){
+  var base=apiBase();
+  if(!base||!online.roomCode||!online.seatId||!online.token){
+    online.status="idle";online.message="網上房間伺服器未設定好。";render();return;
+  }
+  if(online.ws){online.intentionalClose=true;try{online.ws.close();}catch(e){}}
+  online.intentionalClose=false;
+  online.status="connecting";
+  screen=G?"game":"lobby";
+  render();
+  var wsUrl=base.replace(/^http:/,"ws:").replace(/^https:/,"wss:")+"/api/rooms/"+encodeURIComponent(online.roomCode)+"/ws";
+  var ws=new WebSocket(wsUrl);
+  online.ws=ws;
+  ws.onopen=function(){ws.send(JSON.stringify({type:"auth",seatId:online.seatId,token:online.token}));};
+  ws.onmessage=function(event){
+    var payload;try{payload=JSON.parse(event.data);}catch(e){return;}
+    if(payload.type==="authenticated"){online.status="connected";online.reconnectAttempts=0;online.message="";render();return;}
+    if(payload.type==="error"){
+      online.message=(payload.error&&payload.error.message)||"房間操作失敗。";
+      if(payload.error&&(payload.error.code==="invalid_seat_token"||payload.error.code==="room_expired")){
+        clearOnlineSession();online.status="idle";screen="setup";G=null;
+      }
+      render();return;
+    }
+    if(payload.type==="state")applyOnlineState(payload);
+  };
+  ws.onclose=function(){
+    if(online.ws!==ws)return;
+    online.ws=null;
+    if(online.intentionalClose)return;
+    online.status="disconnected";online.message="連線斷咗，正在重新連接……";render();
+    scheduleOnlineReconnect();
+  };
+  ws.onerror=function(){online.message="連線有問題，正在重新連接……";};
+}
+function scheduleOnlineReconnect(){
+  if(online.reconnectTimer)clearTimeout(online.reconnectTimer);
+  var delay=Math.min(10000,700*Math.pow(1.7,online.reconnectAttempts));
+  online.reconnectAttempts+=1;
+  online.reconnectTimer=setTimeout(function(){
+    online.reconnectTimer=null;
+    if(online.roomCode&&online.seatId&&online.token)connectOnlineSocket();
+  },delay);
+}
+function applyOnlineState(payload){
+  online.room=payload.room;
+  online.seats=payload.seats||[];
+  online.seatId=payload.yourSeatId||online.seatId;
+  online.isHost=Boolean(payload.isHost);
+  online.canControl=Boolean(payload.canControl);
+  online.status="connected";online.message="";
+  G=payload.game||null;
+  screen=G?"game":"lobby";
+  render();
+}
+function sendOnlineAction(action){
+  if(!online.ws||online.ws.readyState!==WebSocket.OPEN){
+    online.message="未連接房間，請等重新連接。";render();return;
+  }
+  online.ws.send(JSON.stringify({type:"action",action:action}));
+}
+function gameAction(action){resetSel();sendOnlineAction({type:"game",action:action});}
+function leaveOnlineRoom(){
+  if(!leaveArmed){leaveArmed=true;render();return;}
+  sendOnlineAction({type:"leave"});
+  online.intentionalClose=true;
+  if(online.reconnectTimer)clearTimeout(online.reconnectTimer);
+  if(online.ws)try{online.ws.close();}catch(e){}
+  online.ws=null;online.room=null;online.seats=[];online.seatId=null;online.token=null;
+  online.status="idle";online.message="";G=null;leaveArmed=false;
+  clearOnlineSession();
+  try{var url=new URL(location.href);url.searchParams.delete("room");history.replaceState(null,"",url.toString());}catch(e){}
+  screen="setup";render();
+}
+function qrSvgFor(link){
+  if(online.qrLink===link&&online.qrSvg)return online.qrSvg;
+  try{
+    var qr=qrcode(0,"M");qr.addData(link);qr.make();
+    online.qrLink=link;online.qrSvg=qr.createSvgTag({cellSize:5,margin:18,scalable:true});
+  }catch(e){
+    online.qrLink=link;
+    online.qrSvg='<p class="dim" style="font-weight:800">QR code 生成唔到，請用分享 link 或者房號入房。</p>';
+  }
+  return online.qrSvg;
+}
+async function copyJoinLink(){
+  var link=joinLink(online.roomCode);
+  try{await navigator.clipboard.writeText(link);online.message="入房 link 已複製。";}
+  catch(e){
+    var textarea=document.createElement("textarea");
+    textarea.value=link;textarea.style.position="fixed";textarea.style.opacity="0";
+    document.body.appendChild(textarea);textarea.select();
+    try{document.execCommand("copy");online.message="入房 link 已複製。";}
+    catch(copyError){online.message="複製唔到，請長撳條 link 手動複製。";}
+    textarea.remove();
+  }
+  render();
+}
+async function shareJoinLink(){
+  var link=joinLink(online.roomCode);
+  if(navigator.share){
+    try{
+      await navigator.share({title:"狼月入房邀請",text:"入嚟一齊玩《狼月》啦！房號 "+formatRoomCode(online.roomCode),url:link});
+      return;
+    }catch(e){if(e&&e.name==="AbortError")return;}
+  }
+  copyJoinLink();
+}
+function renameBot(seatId){
+  var input=el("botName-"+seatId);
+  var name=input?input.value.trim():"";
+  if(!name){online.message="電腦玩家個名唔可以空白。";render();return;}
+  sendOnlineAction({type:"renameBot",seatId:seatId,name:name});
+}
+function lobbyHTML(){
+  var room=online.room||{code:online.roomCode,capacity:online.capacity,locked:false,phase:"lobby"};
+  var link=joinLink(room.code);
+  var connected=online.status==="connected";
+  var players=online.seats.map(function(seat){
+    var tags=(seat.isHost?' <span class="bot-tag">房主</span>':"")+(seat.isBot?' <span class="bot-tag">電腦</span>':"");
+    var controls="";
+    if(online.isHost&&seat.isBot){
+      controls='<span class="bot-rename"><input id="botName-'+seat.id+'" type="text" maxlength="16" value="'+esc(seat.name)+'" aria-label="電腦玩家新名" onkeydown="if(event.key===\'Enter\')renameBot(\''+seat.id+'\')">'
+        +'<button type="button" class="tool-btn" onclick="renameBot(\''+seat.id+'\')">改名</button>'
+        +'<button type="button" class="tool-btn" onclick="sendOnlineAction({type:\'removeBot\',seatId:\''+seat.id+'\'})">移除</button></span>';
+    }
+    return '<div class="player-row"><span class="seat-dot" style="background:'+seat.color+'"></span>'
+      +'<strong>'+esc(seat.name)+'</strong>'+tags
+      +(seat.id===online.seatId?' <span class="bot-tag">你</span>':"")
+      +'<span class="status '+(seat.connected?"on":"")+'">'+(seat.connected?"已連線":"未連線")+'</span>'
+      +controls+'</div>';
+  }).join("");
+  var emptyRows="";
+  for(var i=0;i<Math.max(0,room.capacity-online.seats.length);i+=1){
+    emptyRows+='<div class="player-row"><span class="seat-dot" style="background:var(--bg2)"></span><span class="dim" style="font-weight:800">等緊朋友入房……</span></div>';
+  }
+  var hostControls="";
+  if(online.isHost){
+    hostControls='<div class="host-controls">'
+      +'<label style="margin:0">人數上限 <select onchange="sendOnlineAction({type:\'setCapacity\',capacity:Number(this.value)})">'
+      +[3,4,5,6].map(function(n){return '<option value="'+n+'"'+(room.capacity===n?" selected":"")+'>'+n+' 人</option>';}).join("")
+      +'</select></label>'
+      +'<button type="button" class="btn-pop" '+(online.seats.length>=room.capacity?"disabled":"")+' onclick="sendOnlineAction({type:\'addBot\'})">＋ 電腦玩家</button>'
+      +'<button type="button" class="btn-pop btn-yellow" onclick="sendOnlineAction({type:\'setLocked\',locked:'+(!room.locked)+' })">'+(room.locked?"解鎖房間":"鎖房")+'</button>'
+      +'<button type="button" class="btn-pop btn-red btn-big" '+(online.seats.length<3?"disabled":"")+' onclick="sendOnlineAction({type:\'start\'})">開始遊戲</button>'
+      +'</div>'
+      +(online.seats.length<3?'<p class="dim" style="font-weight:800">至少要 3 位玩家先開得局，可以加電腦玩家補位。</p>':"");
+  }else{
+    hostControls='<p class="dim" style="font-weight:800">等房主開始遊戲。你可以先睇角色圖鑑。</p>';
+  }
+  return '<section class="panel">'
+    +'<div class="room-head"><div><h2 style="margin:0">房間大堂</h2><div class="room-code">'+esc(formatRoomCode(room.code))+'</div></div>'
+    +'<span class="connection-pill '+(connected?"ok":"bad")+'">'+(connected?"已連線":"連接中／斷線重連中")+'</span>'
+    +(room.locked?'<span class="connection-pill bad">已鎖房</span>':"")
+    +'<span style="flex:1"></span><button type="button" class="tool-btn" onclick="openDex()">角色圖鑑</button>'
+    +'<button type="button" class="tool-btn" onclick="leaveOnlineRoom()">'+(leaveArmed?"真係離開房間？":"離開房間")+'</button></div>'
+    +(online.message?'<div class="banner" role="alert">'+esc(online.message)+'</div>':"")
+    +'<div class="lobby-grid">'
+    +'<div class="qr-box"><h3 style="margin-top:0">掃 QR code 入房</h3>'+qrSvgFor(link)
+    +'<div class="share-link">'+esc(link)+'</div>'
+    +'<div class="btn-row" style="margin-top:0"><button type="button" class="btn-pop btn-yellow" onclick="copyJoinLink()">複製 link</button>'
+    +'<button type="button" class="btn-pop btn-teal" onclick="shareJoinLink()">分享俾朋友</button></div></div>'
+    +'<div><h3>玩家（'+online.seats.length+' / '+room.capacity+'）</h3><div class="player-list">'+players+emptyRows+'</div>'
+    +hostControls+'</div></div></section>';
+}
+function mySeat(){return G?G.seats.find(function(s){return s.id===online.seatId;}):null;}
+function seatName(id){var s=G?G.seats.find(function(x){return x.id===id;}):null;return s?s.name:id;}
+function cardMini(card){
+  var r=ROLES[card.role];
+  return '<span class="mini-card'+(r.value>=7?" high":"")+'" title="'+esc(r.effect)+'">'+r.icon+' '+esc(r.name)+' '+r.value+'</span>';
+}
+function handCardHTML(card,selectable){
+  var r=ROLES[card.role];
+  var selected=uiSel.uid===card.uid;
+  return '<button type="button" class="hand-card'+(selected?" selected":"")+'" '
+    +(selectable?'onclick="selectHandCard(\''+card.uid+'\')"':"disabled")+'>'
+    +'<div class="icon">'+r.icon+'</div><div class="value">'+r.value+'</div>'
+    +'<div class="rname">'+esc(r.name)+'</div><div class="ren">'+esc(r.en)+'</div>'
+    +'<div class="effect">'+esc(r.effect)+'</div></button>';
+}
+function selectHandCard(uid){
+  if(uiSel.uid!==uid){uiSel.uid=uid;uiSel.targetId=null;uiSel.targetId2=null;uiSel.guesses=[];uiSel.useEffect=true;uiSel.displayUid=null;}
+  render();
+}
+function pickTarget(id,which){
+  if(which===2)uiSel.targetId2=id;else uiSel.targetId=id;
+  render();
+}
+function toggleGuess(v){
+  var i=uiSel.guesses.indexOf(v);
+  if(i>=0)uiSel.guesses.splice(i,1);
+  else{
+    var card=mySeat().hand.find(function(c){return c.uid===uiSel.uid;});
+    var max=card&&card.role==="assassin"?2:1;
+    if(uiSel.guesses.length>=max)uiSel.guesses.shift();
+    uiSel.guesses.push(v);
+  }
+  render();
+}
+function targetPickerHTML(which,allowSelf){
+  var me=mySeat();
+  var candidates=G.seats.filter(function(s){
+    return s.alive&&(allowSelf||s.id!==me.id)&&(s.id===me.id||!s.protected);
+  });
+  var selected=which===2?uiSel.targetId2:uiSel.targetId;
+  if(candidates.length===0)return '<p class="dim" style="font-weight:800">冇可以指定嘅玩家（可能全部受保鏢保護）。</p>';
+  return '<div class="picker">'+candidates.map(function(s){
+    return '<button type="button" class="chip'+(selected===s.id?" on":"")+'" onclick="pickTarget(\''+s.id+'\','+(which||1)+')">'
+      +esc(s.name)+(s.isBot?"（電腦）":"")+(s.id===me.id?"（你）":"")+'</button>';
+  }).join("")+'</div>';
+}
+function guessPickerHTML(){
+  return '<div class="picker">'+[0,1,2,3,4,5,6,7,8,9,10].map(function(v){
+    return '<button type="button" class="chip'+(uiSel.guesses.indexOf(v)>=0?" on":"")+'" onclick="toggleGuess('+v+')">'+v+'</button>';
+  }).join("")+'</div>';
+}
+function playPanelHTML(){
+  var me=mySeat();
+  var card=me.hand.find(function(c){return c.uid===uiSel.uid;});
+  if(!card)return '<p class="dim" style="font-weight:800">撳一張手牌揀嚟打出。</p>';
+  var r=ROLES[card.role];
+  var html='<h3>打出 '+r.icon+' '+esc(r.name)+'（'+r.value+'）</h3><p class="dim" style="font-weight:700;line-height:1.55">'+esc(r.effect)+'</p>';
+  var needTarget=["assassin","villager","seer","taxCollector","inquisitor","bountyHunter","thief"].indexOf(card.role)>=0;
+  if(needTarget)html+='<p style="font-weight:900">指定邊位玩家？</p>'+targetPickerHTML(1,false);
+  if(card.role==="assassin")html+='<p style="font-weight:900">猜兩個數值：</p>'+guessPickerHTML();
+  if(card.role==="villager")html+='<p style="font-weight:900">猜一個數值：</p>'+guessPickerHTML();
+  if(card.role==="girl"||card.role==="barkeeper"){
+    html+='<div class="picker"><button type="button" class="chip'+(uiSel.useEffect?" on":"")+'" onclick="uiSel.useEffect=true;render()">用效果比較</button>'
+      +'<button type="button" class="chip'+(!uiSel.useEffect?" on":"")+'" onclick="uiSel.useEffect=false;render()">唔用效果</button></div>';
+    if(uiSel.useEffect)html+='<p style="font-weight:900">同邊位比較？</p>'+targetPickerHTML(1,false);
+  }
+  if(card.role==="witch"){
+    var dead=G.seats.filter(function(s){return !s.alive;});
+    if(dead.length===0)html+='<p class="dim" style="font-weight:800">而家冇已淘汰玩家可以復活。</p>';
+    else{
+      html+='<div class="picker"><button type="button" class="chip'+(uiSel.useEffect?" on":"")+'" onclick="uiSel.useEffect=true;render()">復活一位</button>'
+        +'<button type="button" class="chip'+(!uiSel.useEffect?" on":"")+'" onclick="uiSel.useEffect=false;render()">唔復活</button></div>';
+      if(uiSel.useEffect){
+        html+='<div class="picker">'+dead.map(function(s){
+          return '<button type="button" class="chip'+(uiSel.targetId===s.id?" on":"")+'" onclick="pickTarget(\''+s.id+'\',1)">'+esc(s.name)+'</button>';
+        }).join("")+'</div>';
+      }
+    }
+  }
+  if(card.role==="gravedigger"){
+    var displays=[];
+    G.seats.forEach(function(s){s.display.forEach(function(c){if(c.role!=="werewolf")displays.push({owner:s,card:c});});});
+    html+='<p style="font-weight:900">從展示區攞邊張牌？（之後必須打出一張）</p>';
+    if(displays.length===0)html+='<p class="dim" style="font-weight:800">展示區冇牌可以攞。</p>';
+    else html+='<div class="picker">'+displays.map(function(d){
+      var rr=ROLES[d.card.role];
+      return '<button type="button" class="chip'+(uiSel.displayUid===d.card.uid?" on":"")+'" onclick="uiSel.displayUid=\''+d.card.uid+'\';render()">'
+        +rr.icon+' '+esc(rr.name)+' '+rr.value+'（'+esc(d.owner.name)+'）</button>';
+    }).join("")+'</div>';
+  }
+  if(card.role==="pickpocket"){
+    html+='<p style="font-weight:900">交換邊兩位玩家嘅手牌？</p><p class="dim" style="font-weight:800">第一位：</p>'+targetPickerHTML(1,true)
+      +'<p class="dim" style="font-weight:800">第二位：</p>'+targetPickerHTML(2,true);
+  }
+  if(card.role==="mayor"||card.role==="werewolf"){
+    html+='<div class="banner">⚠️ 打出'+esc(r.name)+'會即刻淘汰自己！</div>';
+  }
+  html+='<div class="btn-row"><button type="button" class="btn-pop btn-red btn-big" onclick="confirmPlay()">確認打出</button></div>';
+  return html;
+}
+function confirmPlay(){
+  var me=mySeat();
+  var card=me.hand.find(function(c){return c.uid===uiSel.uid;});
+  if(!card)return;
+  var action={type:"playCard",uid:card.uid,useEffect:uiSel.useEffect};
+  var needTarget=["assassin","villager","seer","taxCollector","inquisitor","bountyHunter","thief"].indexOf(card.role)>=0;
+  if(needTarget){
+    if(!uiSel.targetId){online.message="請先指定一位玩家。";render();return;}
+    action.targetId=uiSel.targetId;
+  }
+  if(card.role==="assassin"){
+    if(uiSel.guesses.length!==2){online.message="刺客要猜兩個數值。";render();return;}
+    action.guesses=uiSel.guesses.slice();
+  }
+  if(card.role==="villager"){
+    if(uiSel.guesses.length!==1){online.message="村民要猜一個數值。";render();return;}
+    action.guess=uiSel.guesses[0];
+  }
+  if((card.role==="girl"||card.role==="barkeeper")&&uiSel.useEffect){
+    if(!uiSel.targetId){online.message="請先指定比較對象。";render();return;}
+    action.targetId=uiSel.targetId;
+  }
+  if(card.role==="witch"&&uiSel.useEffect){
+    if(!uiSel.targetId){online.message="請先揀復活邊位。";render();return;}
+    action.targetId=uiSel.targetId;
+  }
+  if(card.role==="gravedigger"){
+    if(!uiSel.displayUid){online.message="請先揀展示區一張牌。";render();return;}
+    action.displayUid=uiSel.displayUid;
+  }
+  if(card.role==="pickpocket"){
+    if(!uiSel.targetId||!uiSel.targetId2||uiSel.targetId===uiSel.targetId2){
+      online.message="扒手要指定兩位唔同玩家。";render();return;
+    }
+    action.targetId=uiSel.targetId;action.targetId2=uiSel.targetId2;
+  }
+  gameAction(action);
+}
+function pendingHTML(){
+  var me=mySeat();
+  var pending=G.pending;
+  if(!pending)return "";
+  if(pending.seatId!==me.id){
+    return '<div class="banner teal">等緊 '+esc(seatName(pending.seatId))+' 決定……</div>';
+  }
+  switch(pending.kind){
+    case "centerReturn":
+      return '<section class="panel"><h3>放回一張手牌到中央</h3><p class="dim" style="font-weight:800">你啱啱攞起中央牌，而家揀一張放回去。</p>'
+        +'<div class="hand">'+me.hand.map(function(c){return handCardHTML(c,true);}).join("")+'</div>'
+        +'<div class="btn-row"><button type="button" class="btn-pop btn-red" onclick="confirmCenterReturn()">放回揀咗嘅牌</button></div></section>';
+    case "nightWatchman":
+      return '<section class="panel"><h3>🏮 守夜人：四選一保留</h3><p class="dim" style="font-weight:800">揀一張保留，其餘三張會洗勻放回中央。</p>'
+        +'<div class="hand">'+me.hand.map(function(c){return handCardHTML(c,true);}).join("")+'</div>'
+        +'<div class="btn-row"><button type="button" class="btn-pop btn-red" onclick="confirmNightWatchman()">保留揀咗嘅牌</button></div></section>';
+    case "servant":
+      return '<section class="panel"><h3>🛎️ 僕人效果</h3><p class="dim" style="font-weight:800">棄置自己展示區一張牌，換取額外回合？</p>'
+        +'<div class="picker">'+me.display.map(function(c){
+          var r=ROLES[c.role];
+          return '<button type="button" class="chip" onclick="gameAction({type:\'servant\',displayUid:\''+c.uid+'\'})">棄置 '+r.icon+' '+esc(r.name)+' '+r.value+'</button>';
+        }).join("")+'</div>'
+        +'<div class="btn-row"><button type="button" class="btn-pop" onclick="gameAction({type:\'servant\'})">唔用，結束回合</button></div></section>';
+    case "alchemist":
+      return '<section class="panel"><h3>⚗️ 煉金術士保命？</h3><p style="font-weight:800;line-height:1.6">你正被淘汰。棄置煉金術士到展示區，抽一張新牌，就可以保命。</p>'
+        +'<div class="btn-row"><button type="button" class="btn-pop btn-teal btn-big" onclick="gameAction({type:\'alchemist\',use:true})">用煉金術士保命</button>'
+        +'<button type="button" class="btn-pop" onclick="gameAction({type:\'alchemist\',use:false})">唔用，接受淘汰</button></div></section>';
+    case "spy":
+      return '<section class="panel"><h3>🕵️ 間諜反應！</h3><p style="font-weight:800;line-height:1.6">對方猜錯咗你。你可以揭露間諜：淘汰攻擊者，拿走佢嘅手牌，間諜放入展示區。</p>'
+        +'<div class="btn-row"><button type="button" class="btn-pop btn-red btn-big" onclick="gameAction({type:\'spy\',use:true})">揭露間諜，反殺！</button>'
+        +'<button type="button" class="btn-pop" onclick="gameAction({type:\'spy\',use:false})">唔揭露</button></div></section>';
+    case "gravediggerPlay":
+      return '<section class="panel"><h3>⛏️ 掘墓人：必須打出一張牌</h3>'
+        +'<div class="hand">'+me.hand.map(function(c){return handCardHTML(c,true);}).join("")+'</div>'
+        +playPanelHTML()+'</section>';
+    default:return "";
+  }
+}
+function confirmCenterReturn(){
+  if(!uiSel.uid){online.message="請先揀一張手牌。";render();return;}
+  gameAction({type:"centerReturn",uid:uiSel.uid});
+}
+function confirmNightWatchman(){
+  if(!uiSel.uid){online.message="請先揀一張牌保留。";render();return;}
+  gameAction({type:"nightWatchman",uid:uiSel.uid});
+}
+function gameHTML(){
+  var me=mySeat();
+  var room=online.room||{};
+  var moons=G.moonsRevealed.map(function(m){return MOON_NAMES[m];}).join(" · ")||"未揭開";
+  var html='<div class="table-head">'
+    +'<span class="stat-chip">第 '+G.round+' 局 · 先攞 '+G.target+' 個月的</span>'
+    +'<span class="stat-chip">月亮 '+G.moonsRevealed.length+'/3：'+esc(moons)+'</span>'
+    +'<span class="stat-chip">牌堆剩 '+G.deckCount+' 張</span>'
+    +'<span class="stat-chip">房號 '+esc(formatRoomCode(room.code||online.roomCode))+'</span>'
+    +'<span class="connection-pill '+(online.status==="connected"?"ok":"bad")+'">'+(online.status==="connected"?"已連線":"斷線重連中")+'</span>'
+    +'<span style="flex:1"></span>'
+    +'<button type="button" class="tool-btn" onclick="openDex()">角色圖鑑</button>'
+    +'<button type="button" class="tool-btn" onclick="leaveOnlineRoom()">'+(leaveArmed?"真係離開房間？":"離開房間")+'</button></div>';
+  if(online.message)html+='<div class="banner" role="alert">'+esc(online.message)+'</div>';
+  // players
+  html+='<div class="players">'+G.seats.map(function(s){
+    var roomSeat=online.seats.find(function(x){return x.id===s.id;});
+    var tags=(s.id===online.seatId?' <span class="bot-tag">你</span>':"")
+      +(s.isBot?' <span class="bot-tag">電腦</span>':"")
+      +(roomSeat&&roomSeat.isHost?' <span class="bot-tag">房主</span>':"");
+    var meta=[];
+    meta.push(s.alive?"生存中 · 手牌 "+s.handCount+" 張":"💀 已淘汰");
+    if(s.protected)meta.push("🛡️ 保鏢保護中");
+    if(s.witchToken)meta.push("🧙‍♀️ 女巫標記");
+    if(roomSeat&&!s.isBot&&!roomSeat.connected)meta.push("未連線");
+    var convert="";
+    if(roomSeat&&!s.isBot&&!roomSeat.connected&&(online.isHost||roomSeat.isHost)){
+      convert='<div class="btn-row"><button type="button" class="tool-btn" onclick="sendOnlineAction({type:\'convertToBot\',seatId:\''+s.id+'\'})">將 '+esc(s.name)+' 轉做電腦代打</button></div>';
+    }
+    return '<div class="seat-card'+(G.turnSeatId===s.id&&G.phase==="playing"?" turn":"")+(s.alive?"":" dead")+(s.id===online.seatId?" me":"")+'">'
+      +'<div class="seat-name"><span class="seat-dot" style="background:'+s.color+'"></span>'+esc(s.name)+tags
+      +'<span style="margin-left:auto">🌕×'+s.score+'</span></div>'
+      +'<div class="seat-meta">'+meta.join(" · ")+'</div>'
+      +'<div class="display-row">'+(s.display.length?s.display.map(cardMini).join(""):'<span class="dim" style="font-weight:800">展示區未有牌</span>')+'</div>'
+      +convert+'</div>';
+  }).join("")+'</div>';
+  // center
+  var myTurn=G.phase==="playing"&&!G.pending&&G.turnSeatId===me.id&&me.alive;
+  html+='<section class="panel"><h3 style="margin-top:0">中央牌</h3><div class="center-row">'
+    +G.centerSlots.map(function(filled,i){
+      if(!filled)return '<div class="center-card empty">·</div>';
+      if(myTurn&&G.substate==="awaitingAction"){
+        return '<button type="button" class="center-card" title="攞呢張中央牌" onclick="gameAction({type:\'takeCenter\',slot:'+i+'})">🌙</button>';
+      }
+      return '<div class="center-card">🌙</div>';
+    }).join("")
+    +'<span class="dim" style="font-weight:800">牌堆剩 '+G.deckCount+' 張（入面藏有月亮牌）</span></div>';
+  // notices
+  if(me.notices&&me.notices.length){
+    html+=me.notices.slice(-3).map(function(n){return '<div class="notice">'+esc(n.text)+'</div>';}).join("");
+  }
+  // action area
+  if(G.phase==="roundEnd"||G.phase==="final"){
+    var winnerNames=G.winners.map(seatName).join("、");
+    html+='<div class="banner">'+(G.phase==="final"?"🏆 總冠軍："+esc(G.champions.map(seatName).join("、"))+"！":"今局勝出："+esc(winnerNames||"冇人"))
+      +'<br>'+esc(G.winReason||"")+'</div>';
+    html+='<p style="font-weight:900">月亮標記：'+G.seats.map(function(s){return esc(s.name)+" 🌕×"+s.score;}).join(" · ")+'</p>';
+    if(online.canControl){
+      html+='<div class="btn-row">'
+        +(G.phase==="roundEnd"?'<button type="button" class="btn-pop btn-red btn-big" onclick="sendOnlineAction({type:\'nextRound\'})">下一局</button>':"")
+        +(G.phase==="final"?'<button type="button" class="btn-pop btn-red btn-big" onclick="sendOnlineAction({type:\'playAgain\'})">再玩一場（分數歸零）</button>':"")
+        +'<button type="button" class="btn-pop" onclick="sendOnlineAction({type:\'returnToLobby\'})">返房間大堂</button></div>';
+    }else{
+      html+='<p class="dim" style="font-weight:800">等房主開下一局。</p>';
+    }
+  }else if(G.pending){
+    html+=pendingHTML();
+  }else if(myTurn&&G.substate==="awaitingAction"){
+    html+='<div class="banner teal">輪到你！二選一：抽牌出牌，或者攞一張中央牌再放回一張。</div>'
+      +'<div class="btn-row"><button type="button" class="btn-pop btn-red btn-big" '+(G.deckCount===0?"disabled":"")+' onclick="gameAction({type:\'draw\'})">🂠 抽一張牌</button>'
+      +'<span class="dim" style="font-weight:800;align-self:center">或者撳上面一張中央牌</span></div>';
+  }else if(myTurn&&G.substate==="awaitingPlay"){
+    html+='<div class="banner teal">抽咗牌，揀一張打出並結算效果。</div>'+playPanelHTML();
+  }else if(!me.alive){
+    html+='<div class="banner">你已經淘汰，可以繼續觀戰，等女巫復活或者下一局。</div>';
+  }else{
+    html+='<div class="banner teal">等緊 '+esc(seatName(G.turnSeatId))+' 行動……</div>';
+  }
+  // own hand
+  html+='<h3>你嘅手牌</h3><div class="hand">'
+    +(me.hand.length?me.hand.map(function(c){
+        var selectable=(myTurn&&G.substate==="awaitingPlay")||(G.pending&&G.pending.seatId===me.id&&(G.pending.kind==="centerReturn"||G.pending.kind==="nightWatchman"||G.pending.kind==="gravediggerPlay"));
+        return handCardHTML(c,selectable);
+      }).join(""):'<p class="dim" style="font-weight:800">冇手牌。</p>')
+    +'</div></section>';
+  // log
+  html+='<section class="panel"><h3 style="margin-top:0">遊戲紀錄</h3><div class="log" id="gameLog">'
+    +G.log.map(function(line){return '<div>'+esc(line.text)+'</div>';}).join("")
+    +'</div></section>';
+  return html;
+}
+function openDex(){
+  var cards=Object.keys(ROLES).map(function(id){
+    var r=ROLES[id];
+    return '<div class="dex-card"><div style="font-size:1.7rem">'+r.icon+'</div>'
+      +'<strong>'+esc(r.name)+' · '+r.value+'</strong> <span class="dim" style="color:#6a6486;font-weight:800">'+esc(r.en)+' ×'+r.count+'</span>'
+      +'<div class="effect">'+esc(r.effect)+'</div></div>';
+  }).join("");
+  el("overlay").innerHTML='<div class="dex-overlay" onclick="if(event.target===this)closeOverlay()"><div class="dex-box">'
+    +'<div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0">📖 角色圖鑑（30 張）</h2><span style="flex:1"></span>'
+    +'<button type="button" class="tool-btn" onclick="closeOverlay()">關閉</button></div>'
+    +'<p class="dim" style="font-weight:800;line-height:1.6">月亮牌：🌙 坐月、🌕 嚎月、🐺🌕 狼人月。抽到月亮要揭開並獲得額外回合；第三張出現時持有狼人者獲勝，叛徒共同獲勝。</p>'
+    +'<div class="dex-grid">'+cards+'</div></div></div>';
+}
+function openRules(){
+  el("overlay").innerHTML='<div class="dex-overlay" onclick="if(event.target===this)closeOverlay()"><div class="dex-box">'
+    +'<div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0">玩法</h2><span style="flex:1"></span>'
+    +'<button type="button" class="tool-btn" onclick="closeOverlay()">關閉</button></div>'
+    +rulesHTML()+'</div></div>';
+}
+function closeOverlay(){el("overlay").innerHTML="";}
+function render(){
+  var app=el("app");
+  if(screen==="setup")app.innerHTML=setupHTML();
+  else if(screen==="lobby")app.innerHTML=lobbyHTML();
+  else app.innerHTML=G?gameHTML():lobbyHTML();
+  var log=el("gameLog");
+  if(log)log.scrollTop=log.scrollHeight;
+}
+render();
+if(!reconnectSavedSession()&&initialRoomCode){
+  online.joinCode=initialRoomCode;
+  render();
+}
+
+</script>
+</body>
+</html>
