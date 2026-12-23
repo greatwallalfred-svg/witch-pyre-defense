@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>">
+<title>貓貓入箱 · 拼圖遊戲</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --ink:#3b2a1e;--paper:#fff7e8;--card:#fffdf6;--accent:#e86a4a;--accent2:#2a9d8f;
+    --yellow:#ffc94d;--pink:#ffb3c7;--shadow:0 4px 0 rgba(59,42,30,.25);
+  }
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"PingFang TC","PingFang HK","Microsoft JhengHei",system-ui,sans-serif;
+    color:var(--ink);min-height:100vh;overflow-x:hidden;
+    background:
+      radial-gradient(circle at 12% 8%,rgba(255,255,255,.75) 0 42px,transparent 43px),
+      radial-gradient(circle at 88% 14%,rgba(255,255,255,.6) 0 30px,transparent 31px),
+      linear-gradient(#bfe6f5 0 34%,#a8dba8 34% 100%);
+    padding:14px 12px max(24px,env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  header{text-align:center;margin:4px 0 10px}
+  h1{margin:0;font-size:clamp(2rem,8vw,3.2rem);letter-spacing:.04em;text-shadow:2px 3px 0 rgba(255,255,255,.8)}
+  .sub{margin:4px 0 0;font-weight:800;color:#5b4632}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin:12px 0}
+  .pill{background:var(--card);border:2.5px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:900;box-shadow:var(--shadow)}
+  button{font:inherit;cursor:pointer}
+  .btn{background:var(--card);color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;
+    padding:9px 16px;font-weight:900;box-shadow:var(--shadow);min-height:44px}
+  .btn:active{transform:translateY(2px);box-shadow:none}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.teal{background:var(--accent2);color:#fff}
+  .btn.yellow{background:var(--yellow)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn:focus-visible,.piece:focus-visible,.level-btn:focus-visible{outline:3px solid #1d6fb8;outline-offset:2px}
+  .stage{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .box-outer{background:linear-gradient(#e8b06a,#d99a4e);border:3.5px solid var(--ink);border-radius:18px;
+    padding:14px;box-shadow:0 8px 0 rgba(59,42,30,.3);position:relative;max-width:100%}
+  .box-outer:before,.box-outer:after{content:"";position:absolute;top:-16px;width:44%;height:22px;
+    background:#f0c078;border:3px solid var(--ink);border-radius:10px 10px 4px 4px;z-index:-0}
+  .box-outer:before{left:2%;transform:rotate(-4deg)}
+  .box-outer:after{right:2%;transform:rotate(4deg)}
+  .board{position:relative;background:#f7e3bd;border:3px solid var(--ink);border-radius:10px;overflow:hidden;touch-action:none}
+  .board.shake{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .cell{position:absolute;border:1px dashed rgba(59,42,30,.28);background:rgba(255,255,255,.22)}
+  .ghost{position:absolute;background:rgba(42,157,143,.45);border:3px dashed #14665c;border-radius:12px;z-index:3;pointer-events:none;animation:pulse .7s infinite alternate}
+  @keyframes pulse{from{opacity:.45}to{opacity:.95}}
+  .piece{position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;flex:0 0 auto}
+  .piece:active{cursor:grabbing}
+  .piece svg{display:block;overflow:visible;filter:drop-shadow(2px 3px 0 rgba(59,42,30,.28))}
+  .piece.selected svg{filter:drop-shadow(0 0 6px #1d6fb8) drop-shadow(2px 3px 0 rgba(59,42,30,.28))}
+  .piece.placed{position:absolute;z-index:2}
+  .piece.drag-src{opacity:.25}
+  .drag-clone{position:fixed;z-index:50;pointer-events:none;opacity:.92}
+  .tray{width:100%;background:rgba(255,253,246,.92);border:3px solid var(--ink);border-radius:18px;
+    padding:12px;box-shadow:var(--shadow)}
+  .tray h2{margin:0 0 8px;font-size:1rem}
+  .tray-pieces{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;min-height:64px}
+  .tray-empty{font-weight:900;color:#5b4632;padding:14px 4px}
+  .msg{min-height:1.6em;text-align:center;font-weight:900;font-size:1.05rem}
+  .overlay{position:fixed;inset:0;background:rgba(40,26,16,.55);display:none;place-items:center;z-index:80;padding:16px}
+  .overlay.show{display:grid}
+  .sheet{background:var(--paper);border:3.5px solid var(--ink);border-radius:22px;box-shadow:0 10px 0 rgba(0,0,0,.3);
+    max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:22px;text-align:center}
+  .sheet h2{margin:0 0 8px;font-size:1.7rem}
+  .stars{font-size:2.4rem;letter-spacing:.15em;margin:6px 0}
+  .level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:14px}
+  .level-btn{background:var(--card);border:2.5px solid var(--ink);border-radius:16px;padding:12px 6px;font-weight:900;box-shadow:var(--shadow)}
+  .level-btn small{display:block;color:#6b543f;margin-top:3px}
+  .level-btn:disabled{opacity:.45}
+  .level-btn.current{background:var(--yellow)}
+  .scissors{font-size:4.5rem;display:block;animation:snip .5s infinite alternate}
+  @keyframes snip{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+  .confetti{position:fixed;top:-10px;z-index:90;pointer-events:none;font-size:22px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.2}}
+  .howto{text-align:left;line-height:1.75;font-weight:700}
+  .kbd{background:#fff;border:2px solid var(--ink);border-bottom-width:4px;border-radius:7px;padding:0 7px;font-weight:900}
+  footer{text-align:center;font-weight:800;color:#43563a;margin-top:16px;font-size:.9rem}
+  @media (max-width:480px){.btn{padding:8px 12px}.box-outer{padding:9px}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🐱 貓貓入箱 📦</h1>
+    <p class="sub">將所有貓貓啱啱好塞入紙箱，唔好剪貓貓呀！</p>
+  </header>
+
+  <div class="bar" aria-label="遊戲狀態">
+    <span class="pill" id="levelPill">第 1 關</span>
+    <span class="pill" id="timerPill">⏱ 0:00</span>
+    <span class="pill" id="placedPill">已入箱 0 / 0</span>
+    <span class="pill" id="starPill">⭐ 0</span>
+  </div>
+
+  <div class="stage">
+    <div class="box-outer"><div class="board" id="board" aria-label="紙箱拼圖區"></div></div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <div class="bar" style="margin:0">
+      <button class="btn yellow" id="rotateBtn" type="button">↻ 旋轉</button>
+      <button class="btn yellow" id="flipBtn" type="button">⇋ 翻轉</button>
+      <button class="btn teal" id="hintBtn" type="button">💡 提示（3）</button>
+      <button class="btn" id="undoBtn" type="button">↩ 復原</button>
+      <button class="btn" id="resetBtn" type="button">🧺 全部拎返出嚟</button>
+    </div>
+    <section class="tray" aria-label="未入箱嘅貓貓">
+      <h2>🐾 等緊入箱嘅貓貓（拖入紙箱，或者撳一下揀咗佢再旋轉）</h2>
+      <div class="tray-pieces" id="tray"></div>
+    </section>
+    <div class="bar">
+      <button class="btn" id="levelsBtn" type="button">🗂 揀關卡</button>
+      <button class="btn" id="howBtn" type="button">❓ 玩法</button>
+      <button class="btn" id="soundBtn" type="button" aria-pressed="false">🔊 聲音開</button>
+      <button class="btn primary" id="shareBtn" type="button">📤 分享俾朋友</button>
+    </div>
+  </div>
+  <footer>原創貓貓拼圖 · 唔使登入 · 進度會儲喺呢部機</footer>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+
+<script>
+"use strict";
+/* ===== Pure logic (testable) ===== */
+var LEVELS=[
+ {name:"小紙箱",rows:["ABB","ACB","ACC"]},
+ {name:"暖笠笠",rows:["AAA","BBA","BCC","BCC"]},
+ {name:"花園午睡",rows:["AABB","CABD","CABD","CCDD"]},
+ {name:"貓草派對",rows:["AABB","ABBC","ABCC","ADCC","DDDD"]},
+ {name:"曬太陽",rows:["ABBBB","ABCCC","ADDCE","ADDCE","ADEEE"]},
+ {name:"擠一擠",rows:["AAABC","ADBBC","ADDBC","EDFBC","EDFFC","EEEFF"]},
+ {name:"大紙箱",rows:["AABCCD","AABECD","FFBECD","FFBEGD","FHHEGG","HHHEGG"]},
+ {name:"貓貓公寓",rows:["ABBCCC","AABBCD","AAEBCD","FEEGGD","FFEGHD","FFEGHD","IIIIHH"]},
+ {name:"月光花園",rows:["AAAABCD","EEFABCD","EEFFBCD","EGFBBCD","HGFIICD","HGGGIIJ","HHKKKJJ"]},
+ {name:"星星紙箱",rows:["ABBBBBC","AAAACCC","DDEEEFC","GDDEEFH","GGDIIFH","GGIIFFH","JJKKLLH","JJKKLLH"]},
+ {name:"貓王城堡",rows:["AAABCCCD","EEABBBCD","EEABFFCD","GEHHFFFD","GGHHHIID","GGJJJJII","KKLMMMMN","KKLLLNNN"]},
+ {name:"終極擠擠箱",rows:["AAAABCCC","DEAFBBBC","DEEFFFBC","DDEEGFHH","DIJJGGGH","KIIJLLGH","KIMJJLLH","KIMMNNLO","KKPPPNOO"]}
+];
+function normalizeCells(cells){
+  var mx=Math.min.apply(null,cells.map(function(c){return c[0]}));
+  var my=Math.min.apply(null,cells.map(function(c){return c[1]}));
+  return cells.map(function(c){return [c[0]-mx,c[1]-my]})
+    .sort(function(a,b){return a[1]-b[1]||a[0]-b[0]});
+}
+function transformCells(cells,rot,flip){
+  var out=cells.map(function(c){return flip?[-c[0],c[1]]:[c[0],c[1]]});
+  for(var i=0;i<((rot%4)+4)%4;i++) out=out.map(function(c){return [c[1],-c[0]]});
+  return normalizeCells(out);
+}
+function cellsKey(cells){return normalizeCells(cells).map(function(c){return c[0]+","+c[1]}).join(";")}
+function parseLevel(level){
+  var rows=level.rows,h=rows.length,w=rows[0].length,map={},order=[];
+  rows.forEach(function(row,y){row.split("").forEach(function(ch,x){
+    if(!map[ch]){map[ch]=[];order.push(ch)} map[ch].push([x,y]);
+  })});
+  var pieces=order.map(function(ch){
+    var abs=map[ch];
+    var mx=Math.min.apply(null,abs.map(function(c){return c[0]}));
+    var my=Math.min.apply(null,abs.map(function(c){return c[1]}));
+    return {id:ch,cells:normalizeCells(abs),solution:{x:mx,y:my},
+      solutionCells:abs.map(function(c){return [c[0],c[1]]})};
+  });
+  return {name:level.name,w:w,h:h,pieces:pieces};
+}
+function placementCells(piece,placement){
+  return transformCells(piece.cells,placement.rot,placement.flip)
+    .map(function(c){return [c[0]+placement.x,c[1]+placement.y]});
+}
+function canPlace(parsed,placements,piece,placement){
+  var cells=placementCells(piece,placement),occupied={};
+  parsed.pieces.forEach(function(p){
+    if(p.id===piece.id)return;
+    var pl=placements[p.id]; if(!pl)return;
+    placementCells(p,pl).forEach(function(c){occupied[c[0]+","+c[1]]=p.id});
+  });
+  return cells.every(function(c){
+    return c[0]>=0&&c[1]>=0&&c[0]<parsed.w&&c[1]<parsed.h&&!occupied[c[0]+","+c[1]];
+  });
+}
+function isWin(parsed,placements){
+  var filled={};
+  for(var i=0;i<parsed.pieces.length;i++){
+    var p=parsed.pieces[i],pl=placements[p.id];
+    if(!pl||!canPlace(parsed,placements,p,pl))return false;
+    placementCells(p,pl).forEach(function(c){filled[c[0]+","+c[1]]=1});
+  }
+  return Object.keys(filled).length===parsed.w*parsed.h;
+}
+function findOrientation(piece,targetCells){
+  for(var flip=0;flip<2;flip++)for(var rot=0;rot<4;rot++){
+    if(cellsKey(transformCells(piece.cells,rot,flip))===cellsKey(targetCells))
+      return {rot:rot,flip:!!flip};
+  }
+  return null;
+}
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={LEVELS:LEVELS,parseLevel:parseLevel,transformCells:transformCells,
+    canPlace:canPlace,isWin:isWin,placementCells:placementCells,findOrientation:findOrientation,cellsKey:cellsKey};
+}
+</script>
+<script>
+"use strict";
+/* ===== UI ===== */
+var COLORS=[
+ ["#f4a261","#9c4a1a"],["#8ecae6","#1d6fb8"],["#ffb3c7","#b83a5e"],["#95d5b2","#1b7a43"],
+ ["#cdb4db","#6d4c9f"],["#ffd60a","#9a7b00"],["#ff8fa3","#a4133c"],["#90e0c0","#147d64"],
+ ["#f9c74f","#96660a"],["#a2d2ff","#2b5ea7"],["#e0aaff","#7b2cbf"],["#caffbf","#2f7d32"],
+ ["#fdffb6","#8a8500"],["#ffc6ff","#9d4edd"],["#bdb2ff","#5a4fcf"],["#ffadad","#b23a3a"]
+];
+var CAT_NAMES=["阿橘","雪雪","黑黑","花花","灰灰","奶茶","布甸","芝麻","湯圓","豆豆","波波","棉花","拖肥","曲奇","年糕","餃子"];
+var PATTERNS=["●","♥","★","✿","◆","☾","✚","⬢"];
+var $=function(id){return document.getElementById(id)};
+var progress={unlocked:1,stars:{},muted:false};
+try{var saved=JSON.parse(localStorage.getItem("catBoxProgress")||"null");if(saved)progress=Object.assign(progress,saved)}catch(e){}
+function saveProgress(){try{localStorage.setItem("catBoxProgress",JSON.stringify(progress))}catch(e){}}
+
+var levelIndex=0,parsed=null,pieces=[],placements={},orient={},selected=null;
+var hintsLeft=3,hintsUsed=0,invalidStreak=0,undoStack=[],startAt=Date.now(),timerId=null,won=false;
+var trayOrder=[],cellPx=48,hintGhost=null,hintTimer=null;
+
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function pieceById(id){return pieces.filter(function(p){return p.id===id})[0]}
+function currentCells(p){var o=orient[p.id];return transformCells(p.cells,o.rot,o.flip)}
+function bbox(cells){return{w:Math.max.apply(null,cells.map(function(c){return c[0]}))+1,
+  h:Math.max.apply(null,cells.map(function(c){return c[1]}))+1}}
+
+function catSVG(p,cells,px,happy,cry){
+  var b=bbox(cells),col=COLORS[p.colorIdx%COLORS.length];
+  var head=cells[0],tail=cells[cells.length-1];
+  var rects=cells.map(function(c){
+    return '<rect x="'+(c[0]*100+4)+'" y="'+(c[1]*100+4)+'" width="92" height="92" rx="26" fill="'+col[0]+'" stroke="'+col[1]+'" stroke-width="7"/>';
+  }).join("");
+  var pats=cells.map(function(c,i){
+    if(i===0)return "";
+    return '<text x="'+(c[0]*100+50)+'" y="'+(c[1]*100+66)+'" font-size="42" text-anchor="middle" fill="'+col[1]+'" opacity=".45">'+PATTERNS[p.colorIdx%PATTERNS.length]+'</text>';
+  }).join("");
+  var hx=head[0]*100,hy=head[1]*100;
+  var ears='<polygon points="'+(hx+14)+','+(hy+26)+' '+(hx+24)+','+(hy-8)+' '+(hx+44)+','+(hy+16)+'" fill="'+col[0]+'" stroke="'+col[1]+'" stroke-width="6" stroke-linejoin="round"/>'
+    +'<polygon points="'+(hx+86)+','+(hy+26)+' '+(hx+76)+','+(hy-8)+' '+(hx+56)+','+(hy+16)+'" fill="'+col[0]+'" stroke="'+col[1]+'" stroke-width="6" stroke-linejoin="round"/>'
+    +'<polygon points="'+(hx+24)+','+(hy+18)+' '+(hx+29)+','+(hy+2)+' '+(hx+40)+','+(hy+15)+'" fill="#ffb3c7"/>'
+    +'<polygon points="'+(hx+76)+','+(hy+18)+' '+(hx+71)+','+(hy+2)+' '+(hx+60)+','+(hy+15)+'" fill="#ffb3c7"/>';
+  var eyes=cry
+    ?'<path d="M'+(hx+24)+' '+(hy+44)+' q8 8 16 0 M'+(hx+60)+' '+(hy+44)+' q8 8 16 0" stroke="#3b2a1e" stroke-width="6" fill="none" stroke-linecap="round"/>'
+     +'<text x="'+(hx+16)+'" y="'+(hy+72)+'" font-size="30">💧</text><text x="'+(hx+66)+'" y="'+(hy+72)+'" font-size="30">💧</text>'
+    :happy
+    ?'<path d="M'+(hx+24)+' '+(hy+48)+' q8 -10 16 0 M'+(hx+60)+' '+(hy+48)+' q8 -10 16 0" stroke="#3b2a1e" stroke-width="6" fill="none" stroke-linecap="round"/>'
+    :'<circle cx="'+(hx+32)+'" cy="'+(hy+46)+'" r="6" fill="#3b2a1e"/><circle cx="'+(hx+68)+'" cy="'+(hy+46)+'" r="6" fill="#3b2a1e"/>';
+  var mouth=happy?'<path d="M'+(hx+40)+' '+(hy+64)+' q10 10 20 0" stroke="#3b2a1e" stroke-width="5" fill="none" stroke-linecap="round"/>'
+    :cry?'<path d="M'+(hx+42)+' '+(hy+72)+' q8 -8 16 0" stroke="#3b2a1e" stroke-width="5" fill="none" stroke-linecap="round"/>'
+    :'<path d="M'+(hx+44)+' '+(hy+64)+' q6 6 12 0" stroke="#3b2a1e" stroke-width="5" fill="none" stroke-linecap="round"/>';
+  var face=ears+eyes+'<polygon points="'+(hx+44)+','+(hy+56)+' '+(hx+56)+','+(hy+56)+' '+(hx+50)+','+(hy+64)+'" fill="#e86a8a"/>'+mouth
+    +'<path d="M'+(hx+8)+' '+(hy+60)+' h22 M'+(hx+70)+' '+(hy+60)+' h22" stroke="#3b2a1e" stroke-width="3" opacity=".55"/>';
+  var tx=tail[0]*100+88,ty=tail[1]*100+82;
+  var tailSvg='<path d="M'+tx+' '+ty+' q34 4 26 -30" stroke="'+col[1]+'" stroke-width="13" fill="none" stroke-linecap="round"/>';
+  return '<svg width="'+(b.w*px)+'" height="'+(b.h*px)+'" viewBox="0 0 '+(b.w*100)+' '+(b.h*100)+'" role="img" aria-label="'+p.name+'">'
+    +tailSvg+rects+pats+face+'</svg>';
+}
+
+function pieceEl(p,px,placed){
+  var cells=placed?transformCells(p.cells,placements[p.id].rot,placements[p.id].flip):currentCells(p);
+  var b=bbox(cells),el=document.createElement("div");
+  el.className="piece"+(placed?" placed":"")+(selected===p.id?" selected":"");
+  el.dataset.id=p.id;el.tabIndex=0;el.setAttribute("role","button");
+  el.setAttribute("aria-label",p.name+(placed?"，已入箱，拖出嚟可以拎返出，雙擊亦可":"，拖入紙箱"));
+  el.style.width=(b.w*px)+"px";el.style.height=(b.h*px)+"px";
+  if(placed){el.style.left=(placements[p.id].x*cellPx)+"px";el.style.top=(placements[p.id].y*cellPx)+"px"}
+  el.innerHTML=catSVG(p,cells,px,won,false);
+  el.addEventListener("pointerdown",function(ev){onPieceDown(ev,p,placed)});
+  el.addEventListener("keydown",function(ev){
+    if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();select(p.id)}
+  });
+  return el;
+}
+
+function render(){
+  var board=$("board");
+  var avail=Math.min(document.querySelector(".wrap").clientWidth-44,540);
+  cellPx=Math.max(30,Math.floor(avail/parsed.w));
+  board.style.width=(parsed.w*cellPx)+"px";board.style.height=(parsed.h*cellPx)+"px";
+  board.innerHTML="";
+  for(var y=0;y<parsed.h;y++)for(var x=0;x<parsed.w;x++){
+    var c=document.createElement("div");c.className="cell";
+    c.style.left=(x*cellPx)+"px";c.style.top=(y*cellPx)+"px";
+    c.style.width=cellPx+"px";c.style.height=cellPx+"px";board.appendChild(c);
+  }
+  if(hintGhost)hintGhost.forEach(function(c){
+    var g=document.createElement("div");g.className="ghost";
+    g.style.left=(c[0]*cellPx+2)+"px";g.style.top=(c[1]*cellPx+2)+"px";
+    g.style.width=(cellPx-4)+"px";g.style.height=(cellPx-4)+"px";board.appendChild(g);
+  });
+  pieces.forEach(function(p){if(placements[p.id])board.appendChild(pieceEl(p,cellPx,true))});
+  var tray=$("tray");tray.innerHTML="";
+  var unplaced=trayOrder.filter(function(id){return !placements[id]});
+  if(!unplaced.length)tray.innerHTML='<div class="tray-empty">全部貓貓都入咗箱啦！🎉</div>';
+  unplaced.forEach(function(id){
+    var p=pieceById(id),b=bbox(currentCells(p));
+    var px=Math.max(20,Math.min(38,Math.floor(150/Math.max(b.w,b.h))));
+    tray.appendChild(pieceEl(p,px,false));
+  });
+  var placedCount=pieces.filter(function(p){return placements[p.id]}).length;
+  $("levelPill").textContent="第 "+(levelIndex+1)+" 關 · "+parsed.name;
+  $("placedPill").textContent="已入箱 "+placedCount+" / "+pieces.length;
+  var totalStars=Object.keys(progress.stars).reduce(function(s,k){return s+progress.stars[k]},0);
+  $("starPill").textContent="⭐ "+totalStars;
+  $("hintBtn").textContent="💡 提示（"+hintsLeft+"）";
+  $("hintBtn").disabled=hintsLeft<=0||won;
+  $("undoBtn").disabled=!undoStack.length||won;
+}
+function say(t){$("msg").textContent=t}
+function select(id){selected=id;var p=pieceById(id);say("揀咗 "+p.name+"，可以旋轉、翻轉，或者拖入箱。");render()}
+
+function snapshot(){undoStack.push(JSON.stringify({placements:placements,orient:orient}));if(undoStack.length>60)undoStack.shift()}
+function restore(s){var d=JSON.parse(s);placements=d.placements;orient=d.orient}
+
+function loadLevel(idx){
+  levelIndex=idx;parsed=parseLevel(LEVELS[idx]);
+  pieces=parsed.pieces.map(function(p,i){
+    return Object.assign({},p,{colorIdx:i,name:CAT_NAMES[i%CAT_NAMES.length]});
+  });
+  placements={};orient={};selected=null;hintsLeft=3;hintsUsed=0;invalidStreak=0;undoStack=[];won=false;hintGhost=null;
+  pieces.forEach(function(p){
+    placements[p.id]=null;
+    orient[p.id]={rot:Math.floor(Math.random()*4),flip:Math.random()<.5};
+  });
+  trayOrder=shuffle(pieces.map(function(p){return p.id}));
+  startAt=Date.now();say("將所有貓貓塞入箱，啱啱好填滿就贏！");
+  render();
+}
+function fmtTime(ms){var s=Math.floor(ms/1000);return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+setInterval(function(){if(!won)$("timerPill").textContent="⏱ "+fmtTime(Date.now()-startAt)},500);
+
+/* sound */
+var audioCtx=null;
+function tone(f0,f1,dur,type,delay){
+  if(progress.muted)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    var t=audioCtx.currentTime+(delay||0),o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(f0,t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+dur);
+    g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+dur+.02);
+  }catch(e){}
+}
+function pop(){tone(520,880,.12,"sine")}
+function meow(){tone(720,1180,.22,"triangle");tone(1180,760,.2,"triangle",.16)}
+function sad(){tone(420,240,.25,"sine")}
+
+/* drag */
+var drag=null,lastTap={id:null,at:0};
+function onPieceDown(ev,p,placed){
+  if(won)return;
+  ev.preventDefault();selected=p.id;
+  var el=ev.currentTarget,rect=el.getBoundingClientRect();
+  drag={id:p.id,placed:placed,startX:ev.clientX,startY:ev.clientY,moved:false,el:el,
+    ratioX:(ev.clientX-rect.left)/rect.width,ratioY:(ev.clientY-rect.top)/rect.height,clone:null};
+  window.addEventListener("pointermove",onDragMove,{passive:false});
+  window.addEventListener("pointerup",onDragUp,{once:true});
+  render();
+}
+function onDragMove(ev){
+  if(!drag)return;
+  if(!drag.moved&&Math.hypot(ev.clientX-drag.startX,ev.clientY-drag.startY)<7)return;
+  ev.preventDefault();
+  var p=pieceById(drag.id),cells=currentCells(p);
+  if(drag.placed&&placements[p.id])cells=transformCells(p.cells,placements[p.id].rot,placements[p.id].flip);
+  var b=bbox(cells);
+  if(!drag.moved){
+    drag.moved=true;drag.cells=cells;drag.b=b;
+    var clone=document.createElement("div");clone.className="piece drag-clone";
+    clone.style.width=(b.w*cellPx)+"px";clone.style.height=(b.h*cellPx)+"px";
+    clone.innerHTML=catSVG(p,cells,cellPx,false,false);
+    document.body.appendChild(clone);drag.clone=clone;
+    var src=document.querySelector('.piece[data-id="'+p.id+'"]');if(src)src.classList.add("drag-src");
+  }
+  drag.clone.style.left=(ev.clientX-drag.ratioX*drag.b.w*cellPx)+"px";
+  drag.clone.style.top=(ev.clientY-drag.ratioY*drag.b.h*cellPx)+"px";
+}
+function invalidFeedback(){
+  invalidStreak++;sad();
+  var board=$("board");board.classList.remove("shake");void board.offsetWidth;board.classList.add("shake");
+  if(invalidStreak>=3){
+    invalidStreak=0;showScissors();
+  }else say("嗰度塞唔入呀，轉個方向或者換個位啦。😿");
+}
+function onDragUp(ev){
+  window.removeEventListener("pointermove",onDragMove);
+  if(!drag)return;
+  var d=drag;drag=null;
+  if(d.clone)d.clone.remove();
+  var p=pieceById(d.id);
+  if(!d.moved){
+    var now=Date.now();
+    if(d.placed&&lastTap.id===p.id&&now-lastTap.at<450){
+      snapshot();placements[p.id]=null;lastTap={id:null,at:0};
+      say(p.name+" 跳返出嚟啦。");pop();render();return;
+    }
+    lastTap={id:p.id,at:now};select(p.id);return;
+  }
+  var boardRect=$("board").getBoundingClientRect();
+  var cloneLeft=ev.clientX-d.ratioX*d.b.w*cellPx,cloneTop=ev.clientY-d.ratioY*d.b.h*cellPx;
+  var cx=cloneLeft+d.b.w*cellPx/2,cy=cloneTop+d.b.h*cellPx/2;
+  var inside=cx>=boardRect.left-10&&cx<=boardRect.right+10&&cy>=boardRect.top-10&&cy<=boardRect.bottom+10;
+  if(!inside){
+    if(d.placed){snapshot();placements[p.id]=null;say(p.name+" 跳返出嚟啦。");pop()}
+    render();return;
+  }
+  var anchor={x:Math.round((cloneLeft-boardRect.left)/cellPx),y:Math.round((cloneTop-boardRect.top)/cellPx)};
+  var o=d.placed&&placements[p.id]?placements[p.id]:orient[p.id];
+  var attempt={x:anchor.x,y:anchor.y,rot:o.rot,flip:o.flip};
+  if(canPlace(parsed,placements,p,attempt)){
+    snapshot();placements[p.id]=attempt;orient[p.id]={rot:o.rot,flip:o.flip};
+    invalidStreak=0;pop();say(p.name+" 入箱成功！🐾");render();checkWin();
+  }else{
+    render();invalidFeedback();
+  }
+}
+
+function rotateSelected(flipIt){
+  if(won)return;
+  if(!selected){say("先撳一隻貓貓揀咗佢啦。");return}
+  var p=pieceById(selected);
+  function changed(o){return flipIt?{rot:o.rot,flip:!o.flip}:{rot:(o.rot+1)%4,flip:o.flip}}
+  if(placements[p.id]){
+    var cur=placements[p.id],no=changed(cur);
+    var offsets=[[0,0],[-1,0],[0,-1],[1,0],[0,1],[-1,-1],[1,-1],[-1,1],[1,1],[-2,0],[0,-2]];
+    for(var i=0;i<offsets.length;i++){
+      var attempt={x:cur.x+offsets[i][0],y:cur.y+offsets[i][1],rot:no.rot,flip:no.flip};
+      if(canPlace(parsed,placements,p,attempt)){
+        snapshot();placements[p.id]=attempt;orient[p.id]={rot:no.rot,flip:no.flip};
+        pop();render();checkWin();return;
+      }
+    }
+    invalidFeedback();return;
+  }
+  orient[p.id]=changed(orient[p.id]);pop();render();
+}
+$("rotateBtn").addEventListener("click",function(){rotateSelected(false)});
+$("flipBtn").addEventListener("click",function(){rotateSelected(true)});
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="r"||ev.key==="R")rotateSelected(false);
+  if(ev.key==="f"||ev.key==="F")rotateSelected(true);
+});
+$("undoBtn").addEventListener("click",function(){
+  if(!undoStack.length)return;restore(undoStack.pop());say("復原咗上一步。");render();
+});
+$("resetBtn").addEventListener("click",function(){
+  if(won)return;snapshot();
+  pieces.forEach(function(p){placements[p.id]=null});
+  say("全部貓貓跳晒出嚟，重新嚟過！");render();
+});
+$("hintBtn").addEventListener("click",function(){
+  if(hintsLeft<=0||won)return;
+  var target=(selected&&!placements[selected])?pieceById(selected)
+    :pieces.filter(function(p){return !placements[p.id]})[0]
+    ||(selected?pieceById(selected):pieces[0]);
+  if(!target)return;
+  hintsLeft--;hintsUsed++;selected=target.id;
+  hintGhost=target.solutionCells;
+  say("提示："+target.name+" 可以放喺閃緊嗰度。💡");
+  render();
+  clearTimeout(hintTimer);hintTimer=setTimeout(function(){hintGhost=null;render()},2800);
+});
+
+function showOverlay(html){var o=$("overlay");o.innerHTML='<div class="sheet">'+html+'</div>';o.classList.add("show")}
+function hideOverlay(){$("overlay").classList.remove("show");$("overlay").innerHTML=""}
+$("overlay").addEventListener("click",function(ev){if(ev.target===this)hideOverlay()});
+
+function showScissors(){
+  meow();
+  showOverlay('<span class="scissors">✂️</span><h2>唔好剪貓貓！😭</h2>'
+    +'<p style="font-weight:800;line-height:1.7">啲貓貓喊晒啦……塞唔入唔使剪，<br>轉個方向、翻一翻，總有位啱佢哋嘅。</p>'
+    +'<button class="btn primary" type="button" onclick="hideOverlay()">知道啦，唔剪唔剪 🐾</button>');
+}
+function confetti(){
+  var icons=["🐾","⭐","🎉","💛","🐱","✨"];
+  for(var i=0;i<36;i++){
+    var s=document.createElement("span");s.className="confetti";
+    s.textContent=icons[i%icons.length];
+    s.style.left=(Math.random()*96)+"vw";
+    s.style.animationDuration=(1.6+Math.random()*1.8)+"s";
+    s.style.animationDelay=(Math.random()*.5)+"s";
+    document.body.appendChild(s);
+    setTimeout(function(el){el.remove()},4200,s);
+  }
+}
+function checkWin(){
+  if(!isWin(parsed,placements))return;
+  won=true;meow();tone(660,660,.15,"triangle",.35);tone(880,880,.15,"triangle",.5);tone(1100,1100,.3,"triangle",.65);
+  var secs=Math.floor((Date.now()-startAt)/1000),par=pieces.length*35;
+  var stars=hintsUsed===0&&secs<=par?3:(hintsUsed<=1?2:1);
+  var key=String(levelIndex);
+  progress.stars[key]=Math.max(progress.stars[key]||0,stars);
+  progress.unlocked=Math.max(progress.unlocked,Math.min(LEVELS.length,levelIndex+2));
+  saveProgress();render();confetti();
+  var last=levelIndex>=LEVELS.length-1;
+  showOverlay('<div style="font-size:3.4rem">🐱📦🎉</div><h2>全部貓貓入晒箱！</h2>'
+    +'<div class="stars">'+"⭐".repeat(stars)+"☆".repeat(3-stars)+'</div>'
+    +'<p style="font-weight:800">第 '+(levelIndex+1)+' 關「'+parsed.name+'」完成 · 用咗 '+fmtTime(Date.now()-startAt)
+    +(hintsUsed?' · 用咗 '+hintsUsed+' 次提示':' · 冇用提示，勁！')+'</p>'
+    +'<div class="bar">'
+    +(last?'<button class="btn primary" type="button" onclick="hideOverlay();loadLevel(0)">由頭再玩</button>'
+          :'<button class="btn primary" type="button" onclick="hideOverlay();loadLevel('+(levelIndex+1)+')">下一關 ➜</button>')
+    +'<button class="btn" type="button" onclick="hideOverlay();loadLevel('+levelIndex+')">再玩呢關</button>'
+    +'<button class="btn teal" type="button" onclick="showLevels()">揀關卡</button></div>');
+}
+function showLevels(){
+  var btns=LEVELS.map(function(l,i){
+    var locked=i+1>progress.unlocked,st=progress.stars[String(i)]||0;
+    return '<button class="level-btn'+(i===levelIndex?" current":"")+'" type="button" '+(locked?"disabled":"")
+      +' onclick="hideOverlay();loadLevel('+i+')">第 '+(i+1)+' 關<small>'+l.name+'<br>'
+      +(locked?"🔒 未解鎖":"⭐".repeat(st)+"☆".repeat(3-st))+'</small></button>';
+  }).join("");
+  showOverlay('<h2>🗂 揀關卡</h2><p style="font-weight:800">完成一關就會解鎖下一關。</p>'
+    +'<div class="level-grid">'+btns+'</div>'
+    +'<div class="bar"><button class="btn" type="button" onclick="hideOverlay()">返去玩</button></div>');
+}
+$("levelsBtn").addEventListener("click",showLevels);
+$("howBtn").addEventListener("click",function(){
+  showOverlay('<h2>❓ 玩法</h2><div class="howto">'
+    +'<p>🐾 將下面所有貓貓拖入紙箱，啱啱好填滿成個箱就贏。</p>'
+    +'<p>↻ 撳一隻貓揀咗佢，再撳「旋轉」／「翻轉」；鍵盤可以用 <span class="kbd">R</span> 旋轉、<span class="kbd">F</span> 翻轉。</p>'
+    +'<p>📦 入咗箱嘅貓可以再拖去第二度，拖出箱外或者雙擊就會跳返出嚟。</p>'
+    +'<p>💡 每關有 3 次提示，會閃出其中一隻貓嘅正確位置。</p>'
+    +'<p>✂️ 塞極都塞唔入唔好剪貓貓，轉個方向啦！</p></div>'
+    +'<button class="btn primary" type="button" onclick="hideOverlay()">明啦，開始玩</button>');
+});
+function updateSoundBtn(){
+  $("soundBtn").textContent=progress.muted?"🔇 聲音關":"🔊 聲音開";
+  $("soundBtn").setAttribute("aria-pressed",progress.muted?"true":"false");
+}
+$("soundBtn").addEventListener("click",function(){
+  progress.muted=!progress.muted;saveProgress();updateSoundBtn();if(!progress.muted)meow();
+});
+$("shareBtn").addEventListener("click",async function(){
+  var data={title:"貓貓入箱",text:"一齊玩《貓貓入箱》啦，將所有貓貓塞入紙箱！🐱📦",url:location.href};
+  try{
+    if(navigator.share)await navigator.share(data);
+    else{await navigator.clipboard.writeText(data.text+" "+data.url);say("分享連結複製咗啦，send 俾朋友啦！📤")}
+  }catch(e){/* user cancelled */}
+});
+var resizeT=null;
+window.addEventListener("resize",function(){clearTimeout(resizeT);resizeT=setTimeout(render,150)});
+updateSoundBtn();
+loadLevel(Math.min(progress.unlocked-1,LEVELS.length-1));
+</script>
+</body>
+</html>
