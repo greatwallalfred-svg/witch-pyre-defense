@@ -14,16 +14,18 @@
     --glass:rgba(255,253,246,.82);
   }
   html,body{margin:0;padding:0}
+  html{background:#bde9fb}
   body{
     font-family:"PingFang TC","PingFang HK","Microsoft JhengHei",system-ui,sans-serif;
-    color:var(--ink);min-height:100vh;overflow-x:hidden;position:relative;
+    color:var(--ink);min-height:100vh;overflow-x:hidden;position:relative;isolation:isolate;
     background:linear-gradient(#8fd3f4 0%,#bde9fb 30%,#d8f3d0 52%,#8fd07a 72%,#5da854 100%);
     padding:10px 10px max(18px,env(safe-area-inset-bottom));
   }
-  body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:3;
-    background:radial-gradient(ellipse at 50% 38%,transparent 55%,rgba(38,64,32,.28) 100%)}
+  /* Decorative vignette: MUST stay behind .wrap (z-index:2) so it can never cover content */
+  body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(ellipse 130% 95% at 50% 42%,transparent 62%,rgba(38,64,32,.16) 100%)}
   .scene{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-  .sun{position:absolute;top:-70px;right:-40px;width:240px;height:240px;border-radius:50%;
+  .sun{position:absolute;top:-60px;right:-50px;width:190px;height:190px;border-radius:50%;opacity:.9;
     background:radial-gradient(circle,#fffbe0 0 18%,rgba(255,236,160,.85) 34%,rgba(255,220,120,0) 70%);
     animation:sunPulse 5s ease-in-out infinite alternate}
   @keyframes sunPulse{from{transform:scale(1)}to{transform:scale(1.07)}}
@@ -42,7 +44,7 @@
       repeating-linear-gradient(90deg,#fff6e6 0 14px,transparent 14px 46px),
       linear-gradient(transparent 10px,#fff6e6 10px 17px,transparent 17px 27px,#fff6e6 27px 34px,transparent 34px);
     -webkit-mask-image:linear-gradient(transparent 0,#000 18%);mask-image:linear-gradient(transparent 0,#000 18%)}
-  .path{position:absolute;left:50%;bottom:-6%;width:min(560px,120vw);height:34%;transform:translateX(-50%);
+  .path{position:absolute;left:50%;bottom:-6%;width:min(520px,110vw);height:30%;transform:translateX(-50%);opacity:.85;
     background:radial-gradient(ellipse at 50% 0%,rgba(247,227,189,.95),rgba(232,205,160,.55) 55%,transparent 72%);
     border-radius:50%}
   .grass{position:absolute;left:0;right:0;bottom:0;height:26%;
@@ -81,7 +83,8 @@
   .stage{display:flex;flex-direction:column;align-items:center;gap:9px}
   .box-scene{position:relative;padding-top:20px;max-width:100%}
   .box-scene:before{content:"";position:absolute;left:6%;right:6%;bottom:-14px;height:30px;border-radius:50%;
-    background:radial-gradient(ellipse,rgba(43,74,38,.45),transparent 70%);filter:blur(3px)}
+    z-index:0;pointer-events:none;
+    background:radial-gradient(ellipse,rgba(43,74,38,.35),transparent 70%);filter:blur(3px)}
   .flap{position:absolute;top:2px;width:47%;height:34px;z-index:1;
     background:linear-gradient(#f6cd8d,#e3a95c);border:3px solid rgba(122,78,35,.85);
     box-shadow:inset 0 2px 0 rgba(255,255,255,.65),0 5px 8px rgba(90,60,25,.25)}
