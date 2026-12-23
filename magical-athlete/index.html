@@ -359,36 +359,36 @@
 /* ================= 資料 ================= */
 /* [id, 名, 稱號, 能力, 評級, 身體色, 強調色, 形狀, 特徵, 眼數, 嘴] */
 var ATHLETES = [
-["spring-rabbit","彈簧兔","跳高冠軍","主動移動額外 +2 格。",4,"#F6C6D9","#E63A2E","tall","ears",2,"cat"],
-["stilt","竹竿先生","步幅穩定王","唔擲骰，每回合固定行 5 格。",4,"#F2D492","#2E7D5B","tall","hat",2,"flat"],
+["spring-rabbit","彈簧兔","跳高冠軍","主動移動 +2；回合開始獨自領先就跳過主動移動。",4,"#F6C6D9","#E63A2E","tall","ears",2,"cat"],
+["stilt","竹竿先生","步幅穩定王","可以唔擲骰，主動移動固定行 5 格。",5,"#F2D492","#2E7D5B","tall","hat",2,"flat"],
 ["banana","滑倒蕉","皮滑專家","任何超越你嘅選手都會跌倒。",3,"#FFD93B","#8A6D1F","tall","leaf",2,"grin"],
-["octopus","黏黏章魚","吸盤高手","被超越時，立即向前黏 3 格。",3,"#B388EB","#5E3A96","round","none",2,"o"],
-["turtle","倒後鏡龜","慢工出細貨","擲出 1 或 2 時，改為行 6 格。",3,"#7FBF7F","#2E5B34","wide","glasses",2,"smile"],
-["fox","雙骰狐","運氣加倍","擲兩粒骰，取較大嗰粒。",4,"#F2994A","#9C4A12","round","ears",2,"grin"],
-["cat","幸運貓","九條命","擲出 1 時自動重擲。",3,"#F5F0E6","#E63A2E","round","ears",2,"cat"],
-["snail","慢熱蝸牛","後勁凌厲","如果你係最後一名，主動移動 +4 格。",3,"#A8D8B9","#E8873A","wide","antenna",2,"smile"],
-["ostrich","膽小鴕鳥","領先就腳軟","唔領先時主動移動 +2；領先緊就 -2。",4,"#D9C7B0","#7A5C3E","tall","mohawk",2,"o"],
-["rhino","推土機犀牛","開路先鋒","超越選手時，令佢後退 2 格。",4,"#A8B6C4","#4A5A6A","wide","horns",2,"flat"],
-["frog","彈床蛙","彈跳力驚人","停喺有其他選手嘅格時，彈前 3 格。",3,"#5FC46A","#1F6B2E","wide","none",2,"grin"],
-["penguin","磁石企鵝","吸力十足","主動移動後，如果前面 1–2 格有人，吸到佢嗰格。",3,"#3E4A6B","#FFC531","tall","beak",2,"flat"],
-["clown","交換門小丑","魔術師","擲出 1 時，同領先者交換位置。",3,"#FF8FA3","#2EC4B6","round","hat",2,"grin"],
-["owl","星星貓頭鷹","收藏家","星星格攞 2 分；令對手跌倒攞 1 分。",3,"#8A6BA8","#FFC531","round","glasses",2,"o"],
-["cheer","啦啦草泥馬","打氣專員","其他選手跌倒時，你向前 2 格。",4,"#F7E3C3","#E63A2E","tall","bow",2,"smile"],
-["hedgehog","復仇刺蝟","跌倒彈起","你跌倒時，立即向前彈 3 格。",3,"#B08968","#5C4033","round","mohawk",2,"flat"],
-["sailor","順風水手","乘風破浪","擲出雙數時，主動移動 +2 格。",3,"#7FC8E8","#1D4E7A","round","hat",2,"grin"],
-["kite","逆風風箏仔","越逆越勁","擲出單數時，主動移動 +2 格。",3,"#FFB3C7","#C2185B","square","bow",2,"smile"],
-["hippo","大胃王河馬","一啖吞","停喺得一位選手嘅格時，令佢後退 4 格兼跌倒。",4,"#C4A8D8","#6B4A8A","wide","ears",2,"grin"],
-["bubble","泡泡魚","滑不留手","其他選手停喺你嗰格時，會彈後 1 格。",3,"#A8E6E0","#1F7A72","round","fin",2,"o"],
-["rocket-chicken","起步火箭雞","起跑專家","第一下主動移動 +4 格。",3,"#FFF3D6","#E63A2E","round","mohawk",2,"o"],
-["hound","終點獵犬","聞到獎牌味","去到第 20 格或之後，主動移動 +2 格。",3,"#D8A86B","#7A4A1F","round","ears",2,"grin"],
-["alien","傳送門外星人","空間跳躍","擲出 6 時，額外傳送前 6 格。",4,"#8FE388","#2E7D32","tall","antenna",3,"flat"],
-["hypnotist","催眠師","瞓啦瞓啦","其他選手停喺你嗰格時會跌倒。",3,"#5B5BD6","#FFC531","tall","glasses",2,"smile"],
-["drummer","鼓手猩猩","節奏大師","擲出 6 時，所有對手後退 1 格。",3,"#6B6B7A","#E63A2E","wide","none",2,"grin"],
-["astronaut","重力靴太空人","穩如泰山","永遠唔會跌倒，主動移動 +1 格。",3,"#E8ECF5","#3E4A6B","round","antenna",2,"smile"],
-["collie","疾風邊牧","追風少年","主動移動超越任何人時，額外 +2 格。",4,"#4A4A55","#F5F0E6","round","ears",2,"grin"],
-["puppy","跟屁蟲小狗","黐身膏藥","主動移動後，追到前面最近選手嘅後一格（距離 4 格內）。",3,"#F2C894","#B06A2E","round","ears",2,"cat"],
-["parrot","模仿鸚鵡","學人講嘢","跟上一位選手擲出嘅點數行（無上一位就自己擲）。",3,"#4AC46A","#E63A2E","tall","beak",2,"o"],
-["hamster","金幣倉鼠","儲蓄專家","擲出 6 時攞 1 分。",2,"#F7D08A","#C47A1F","round","ears",2,"cat"]
+["octopus","黏黏章魚","吸盤高手","同格選手開始移動時，你可以跟住去同一格。",4,"#B388EB","#5E3A96","round","none",2,"o"],
+["turtle","倒後鏡龜","慢工出細貨","主動擲出 1 或 2 時，改為行 4 格。",3,"#7FBF7F","#2E5B34","wide","glasses",2,"smile"],
+["fox","雙骰狐","運氣加倍","主動擲骰可以重擲最多兩次。",4,"#F2994A","#9C4A12","round","ears",2,"grin"],
+["cat","幸運貓","骰子經紀","任何人主動擲骰可重擲一次；其他人重擲時你行 1 格。",4,"#F5F0E6","#E63A2E","round","ears",2,"cat"],
+["snail","慢熱蝸牛","可愛包尾","回合開始獨自包尾就攞 1 分。",5,"#A8D8B9","#E8873A","wide","antenna",2,"smile"],
+["ostrich","膽小鴕鳥","飛得快跌得快","未到第 15 格主動 +3；去到第 15 格或之後主動 -1。",3,"#D9C7B0","#7A5C3E","tall","mohawk",2,"o"],
+["rhino","推土機犀牛","開路先鋒","超越選手時，令佢後退 2 格。",3,"#A8B6C4","#4A5A6A","wide","horns",2,"flat"],
+["frog","彈床蛙","跳格專家","移動時跳過有選手嘅格，嗰啲格唔計步數。",3,"#5FC46A","#1F6B2E","wide","none",2,"grin"],
+["penguin","磁石企鵝","肚皮滑行","被超越就跌倒；跌倒時唔跳過回合，主動點數雙倍。",4,"#3E4A6B","#FFC531","tall","beak",2,"flat"],
+["clown","交換門小丑","魔術師","可以唔擲骰，改為同另一位選手交換位置。",5,"#FF8FA3","#2EC4B6","round","hat",2,"grin"],
+["owl","星星貓頭鷹","八卦收藏家","有選手停喺啱啱兩人一格時，你行 2 格。",4,"#8A6BA8","#FFC531","round","glasses",2,"o"],
+["cheer","啦啦草泥馬","打氣專員","回合開始可令包尾選手行 2 格，然後你行 1 格。",4,"#F7E3C3","#E63A2E","tall","bow",2,"smile"],
+["hedgehog","復仇刺蝟","刺刺哋","同你停喺同一格嘅選手會跌倒。",3,"#B08968","#5C4033","round","mohawk",2,"flat"],
+["sailor","順風水手","教練水手","同你同格嘅所有選手主動 +1，包括你自己。",3,"#7FC8E8","#1D4E7A","round","hat",2,"grin"],
+["kite","逆風風箏仔","逆風專家","其他選手主動移動 -1 格。",3,"#FFB3C7","#C2185B","square","bow",2,"smile"],
+["hippo","大胃王河馬","一啖吞","停喺啱啱得一位選手嘅格時，佢即刻出局。",3,"#C4A8D8","#6B4A8A","wide","ears",2,"grin"],
+["bubble","泡泡魚","泡泡霸位","除起點外冇人可以同你同格，會退到你後一格。",3,"#A8E6E0","#1F7A72","round","fin",2,"o"],
+["rocket-chicken","起步火箭雞","火箭科學雞","可以將主動移動雙倍，然後跌倒。",4,"#FFF3D6","#E63A2E","round","mohawk",2,"o"],
+["hound","終點獵犬","幸災樂禍","有選手回合完結時同開始相差唔過 1 格，你行 2 格。",4,"#D8A86B","#7A4A1F","round","ears",2,"grin"],
+["alien","傳送門外星人","第三者傳送","回合開始可傳送去啱啱有兩位選手嘅格。",3,"#8FE388","#2E7D32","tall","antenna",3,"flat"],
+["hypnotist","催眠師","瞓啦瞓啦","回合開始可將一位選手傳送到你嗰格。",4,"#5B5BD6","#FFC531","tall","glasses",2,"smile"],
+["drummer","鼓手猩猩","決鬥鼓手","同格時決鬥擲骰，點數大者行 2 格，你平手都贏。",3,"#6B6B7A","#E63A2E","wide","none",2,"grin"],
+["astronaut","重力靴太空人","嚴格裁判","其他選手要啱啱好夠格先可以衝線，過龍就唔郁。",4,"#E8ECF5","#3E4A6B","round","antenna",2,"smile"],
+["collie","疾風邊牧","乘機偷步","其他選手能力發生時，你行 1 格。",5,"#4A4A55","#F5F0E6","round","ears",2,"grin"],
+["puppy","跟屁蟲小狗","黐身膏藥","其他選手主動擲出 6 時，你行 2 格。",3,"#F2C894","#B06A2E","round","ears",2,"cat"],
+["parrot","模仿鸚鵡","學人講嘢","你有目前領先選手嘅能力。",4,"#4AC46A","#E63A2E","tall","beak",2,"o"],
+["hamster","金幣倉鼠","儲蓄專家","開賽攞 4 分；主動擲出 6 時唔行，傳送返起點兼扣 1 分。",5,"#F7D08A","#C47A1F","round","ears",2,"cat"]
 ].map(function(r){return{id:r[0],name:r[1],title:r[2],power:r[3],rating:r[4],color:r[5],accent:r[6],shape:r[7],feature:r[8],eyes:r[9],mouth:r[10]};});
 var BY_ID={}; ATHLETES.forEach(function(a){BY_ID[a.id]=a;});
 var FINISH=30, GOLD=[3,4,6,8], SILVER=[1,2,3,4];
@@ -400,7 +400,8 @@ function trackFor(i){return TRACKS[i]||"mild";}
 
 /* ================= 引擎（純邏輯，唔掂 DOM） ================= */
 var G=null;
-function shuffle(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var rng=Math.random;
+function shuffle(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function seatById(id){return G.seats.filter(function(s){return s.id===id;})[0];}
 function aName(id){return BY_ID[id]?BY_ID[id].name:id;}
 function rLabel(r){var s=seatById(r.seatId);return aName(r.athleteId)+"（"+(s?s.name:"?")+"）";}
@@ -410,316 +411,524 @@ function rotationFrom(starterId){var ids=G.seats.map(function(s){return s.id;});
 function nextSeatAfter(id){var ids=G.seats.map(function(s){return s.id;});return ids[(ids.indexOf(id)+1)%ids.length];}
 
 function startGameWithSeats(config){
-  G={phase:"draft",seats:[],deck:[],draftRound:0,draftStarterSeatId:null,draftPool:[],draftOrder:[],draftPickIndex:0,
-     raceIndex:0,picks:{},racers:[],turnOrder:[],turnSeatId:null,nextStarterSeatId:null,lastRoll:null,
-     raceResults:[],winnerSeatIds:[],events:[],seq:0};
-  config.forEach(function(c,i){
-    G.seats.push({id:"s"+(i+1),name:c.name,isBot:!!c.isBot,color:SEAT_COLORS[i%SEAT_COLORS.length],score:0,team:[],used:[]});
-  });
-  G.deck=shuffle(ATHLETES.map(function(a){return a.id;}));
-  var starter=G.seats[Math.floor(Math.random()*G.seats.length)];
-  G.nextStarterSeatId=starter.id;
-  pushEvent("info","選秀開始！蛇形揀選手，每人揀 4 位，組成你嘅隊伍。");
-  setupDraftPool(starter.id);
-}
-function setupDraftPool(starterId){
-  var n=G.seats.length;
-  G.draftStarterSeatId=starterId;
-  G.draftPool=G.deck.splice(0,n*2);
-  var rot=rotationFrom(starterId);
-  G.draftOrder=rot.concat(rot.slice().reverse());
-  G.draftPickIndex=0; G.phase="draft";
-  pushEvent("info","第 "+(G.draftRound+1)+" 輪選秀，"+seatById(starterId).name+" 先揀。");
-}
-function currentPicker(){return G.phase==="draft"?(G.draftOrder[G.draftPickIndex]||null):null;}
-function draftPick(seatId,athleteId){
-  if(currentPicker()!==seatId)throw new Error("未輪到你揀");
-  var idx=G.draftPool.indexOf(athleteId); if(idx<0)throw new Error("唔喺選秀池");
-  G.draftPool.splice(idx,1);
-  var seat=seatById(seatId); seat.team.push(athleteId);
-  pushEvent("draft",seat.name+" 揀咗 "+aName(athleteId)+"。",{seatId:seatId});
-  G.draftPickIndex+=1;
-  if(G.draftPickIndex>=G.draftOrder.length){
-    if(G.draftRound===0){G.draftRound=1;setupDraftPool(nextSeatAfter(G.draftStarterSeatId));}
-    else startPickPhase();
+    G={phase:"draft",seats:[],deck:[],draftRound:0,draftStarterSeatId:null,draftPool:[],draftOrder:[],draftPickIndex:0,
+       raceIndex:0,picks:{},racers:[],turnOrder:[],turnSeatId:null,nextStarterSeatId:null,lastRoll:null,
+       raceResults:[],winnerSeatIds:[],events:[],seq:0};
+    config.forEach(function(c,i){
+      G.seats.push({id:c.id||("s"+(i+1)),name:c.name,isBot:!!c.isBot,color:c.color||SEAT_COLORS[i%SEAT_COLORS.length],score:0,team:[],used:[]});
+    });
+    G.deck=shuffle(ATHLETES.map(function(a){return a.id;}));
+    var starter=G.seats[Math.floor(rng()*G.seats.length)];
+    G.nextStarterSeatId=starter.id;
+    pushEvent("info","選秀開始！蛇形揀選手，每人揀 4 位，組成你嘅隊伍。");
+    setupDraftPool(starter.id);
   }
-}
-function startPickPhase(){
-  G.phase="pick"; G.picks={}; G.racers=[]; G.turnSeatId=null; G.lastRoll=null;
-  var wild=trackFor(G.raceIndex)==="wild";
-  pushEvent("info","第 "+(G.raceIndex+1)+" 場（"+(wild?"狂野賽道":"一般賽道")+"）：秘密揀一位選手出賽，齊人就揭曉！金牌 "+GOLD[G.raceIndex]+" 分，銀牌 "+SILVER[G.raceIndex]+" 分。");
-}
-function chooseRacer(seatId,athleteId){
-  var seat=seatById(seatId);
-  if(seat.team.indexOf(athleteId)<0||seat.used.indexOf(athleteId)>=0)throw new Error("唔可以派呢位");
-  var first=!G.picks[seatId];
-  G.picks[seatId]=athleteId;
-  if(first)pushEvent("info",seat.name+" 揀好咗出賽選手。",{seatId:seatId});
-  if(G.seats.every(function(s){return G.picks[s.id];}))startRace();
-}
-function startRace(){
-  G.phase="race";
-  G.racers=G.seats.map(function(seat){
-    var aid=G.picks[seat.id]; seat.used.push(aid);
-    return{seatId:seat.id,athleteId:aid,pos:0,tripped:false,place:null,points:0,hasMovedMain:false,starsClaimed:[]};
-  });
-  var starterId=G.nextStarterSeatId||G.seats[0].id;
-  G.turnOrder=rotationFrom(starterId); G.turnSeatId=starterId;
-  pushEvent("reveal","揭曉！今場選手："+G.racers.map(rLabel).join("、")+"。",snapshot());
-  pushEvent("info",seatById(starterId).name+" 先行。",{seatId:starterId});
-}
-function raceDecided(){var placed=G.racers.filter(function(r){return r.place!==null;}).length;return placed>=(G.racers.length<=2?1:2);}
-function addPoints(seatId,pts,text){
-  var seat=seatById(seatId); seat.score+=pts;
-  var r=G.racers.filter(function(x){return x.seatId===seatId;})[0]; if(r)r.points+=pts;
-  var e=snapshot(); e.seatId=seatId; pushEvent("points",text,e);
-}
-function tripRacer(racer,causeSeatId,ctx,depth){
-  if(racer.place!==null||raceDecided()||depth>12)return;
-  if(racer.athleteId==="astronaut"){
-    var e1=snapshot();e1.seatId=racer.seatId;
-    pushEvent("power",rLabel(racer)+" 重力靴站穩，唔會跌倒！",e1);return;
+  function setupDraftPool(starterId){
+    var n=G.seats.length;
+    G.draftStarterSeatId=starterId;
+    G.draftPool=G.deck.splice(0,n*2);
+    var rot=rotationFrom(starterId);
+    G.draftOrder=rot.concat(rot.slice().reverse());
+    G.draftPickIndex=0; G.phase="draft";
+    pushEvent("info","第 "+(G.draftRound+1)+" 輪選秀，"+seatById(starterId).name+" 先揀。");
   }
-  if(racer.tripped)return;
-  racer.tripped=true;
-  var e=snapshot();e.seatId=racer.seatId;
-  pushEvent("trip",rLabel(racer)+" 跌倒咗！下回合要跳過主動移動。",e);
-  if(causeSeatId){
-    var causer=G.racers.filter(function(r){return r.seatId===causeSeatId;})[0];
-    if(causer&&causer.athleteId==="owl")addPoints(causeSeatId,1,rLabel(causer)+" 收藏到跌倒獎勵 +1 分。");
-  }
-  if(racer.athleteId==="hedgehog"){
-    pushEvent("power",rLabel(racer)+" 跌倒彈起，向前彈 3 格！",{seatId:racer.seatId});
-    moveRacer(racer,3,{},ctx,depth+1);
-  }
-  G.racers.forEach(function(other){
-    if(other.athleteId==="cheer"&&other.seatId!==racer.seatId&&other.place===null){
-      pushEvent("power",rLabel(other)+" 打氣打到向前 2 格！",{seatId:other.seatId});
-      moveRacer(other,2,{},ctx,depth+1);
-    }
-  });
-}
-function moveRacer(racer,delta,opts,ctx,depth){
-  if(delta===0||racer.place!==null||raceDecided())return{passed:[]};
-  if(ctx.moves>=40)return{passed:[]};
-  ctx.moves+=1;
-  var from=racer.pos, to=Math.max(0,Math.min(FINISH,from+delta));
-  racer.pos=to;
-  var e=snapshot();e.seatId=racer.seatId;
-  pushEvent("move",rLabel(racer)+" "+(delta>0?"前進":"後退")+" "+Math.abs(delta)+" 格，去到第 "+to+" 格。",e);
-  var passed=(delta>0&&!opts.warp)?G.racers.filter(function(o){return o.seatId!==racer.seatId&&o.place===null&&from<o.pos&&to>o.pos;}):[];
-  if(to>=FINISH){
-    var place=G.racers.filter(function(r){return r.place!==null;}).length+1;
-    racer.place=place; racer.tripped=false;
-    var e2=snapshot();e2.seatId=racer.seatId;
-    pushEvent("finish",rLabel(racer)+" 衝線！第 "+place+" 名！",e2);
-    return{passed:[]};
-  }
-  if(depth>12)return{passed:passed};
-  if(trackFor(G.raceIndex)==="wild"){
-    var space=WILD[to];
-    if(space&&space.kind==="star"&&racer.starsClaimed.indexOf(to)<0){
-      racer.starsClaimed.push(to);
-      var pts=racer.athleteId==="owl"?2:1;
-      addPoints(racer.seatId,pts,rLabel(racer)+" 踩中星星格，+"+pts+" 分！");
-    }else if(space&&space.kind==="rock"){
-      pushEvent("power",rLabel(racer)+" 踩中石頭格！",{seatId:racer.seatId});
-      tripRacer(racer,null,ctx,depth+1);
-    }else if(space&&space.kind==="arrow"&&space.delta){
-      pushEvent("power",rLabel(racer)+" 踩中箭頭格，"+(space.delta>0?"向前":"向後")+" "+Math.abs(space.delta)+" 格！",{seatId:racer.seatId});
-      moveRacer(racer,space.delta,{},ctx,depth+1);
-      return{passed:passed};
+  function currentPicker(){return G.phase==="draft"?(G.draftOrder[G.draftPickIndex]||null):null;}
+  function draftPick(seatId,athleteId){
+    if(currentPicker()!==seatId)throw new Error("未輪到你揀");
+    var idx=G.draftPool.indexOf(athleteId); if(idx<0)throw new Error("唔喺選秀池");
+    G.draftPool.splice(idx,1);
+    var seat=seatById(seatId); seat.team.push(athleteId);
+    pushEvent("draft",seat.name+" 揀咗 "+aName(athleteId)+"。",{seatId:seatId});
+    G.draftPickIndex+=1;
+    if(G.draftPickIndex>=G.draftOrder.length){
+      if(G.draftRound===0){G.draftRound=1;setupDraftPool(nextSeatAfter(G.draftStarterSeatId));}
+      else startPickPhase();
     }
   }
-  for(var i=0;i<passed.length;i++){
-    var victim=passed[i];
-    if(raceDecided())break;
-    if(victim.athleteId==="banana"){
-      pushEvent("power",rLabel(racer)+" 超越滑倒蕉，踩中蕉皮！",{seatId:victim.seatId});
-      tripRacer(racer,victim.seatId,ctx,depth+1);
-    }
-    if(victim.athleteId==="octopus"&&victim.place===null){
-      pushEvent("power",rLabel(victim)+" 被超越，黏住向前 3 格！",{seatId:victim.seatId});
-      moveRacer(victim,3,{},ctx,depth+1);
-    }
-    if(racer.athleteId==="rhino"&&victim.place===null){
-      pushEvent("power",rLabel(racer)+" 推開 "+rLabel(victim)+"，佢後退 2 格！",{seatId:racer.seatId});
-      moveRacer(victim,-2,{},ctx,depth+1);
-    }
+  function startPickPhase(){
+    G.phase="pick"; G.picks={}; G.racers=[]; G.turnSeatId=null; G.lastRoll=null;
+    var wild=trackFor(G.raceIndex)==="wild";
+    pushEvent("info","第 "+(G.raceIndex+1)+" 場（"+(wild?"狂野賽道":"一般賽道")+"）：秘密揀一位選手出賽，齊人就揭曉！金牌 "+GOLD[G.raceIndex]+" 分，銀牌 "+SILVER[G.raceIndex]+" 分。");
   }
-  if(racer.place===null&&racer.pos===to&&to>0&&!raceDecided()){
-    var othersHere=G.racers.filter(function(o){return o.seatId!==racer.seatId&&o.place===null&&o.pos===to;});
-    if(othersHere.length>0){
-      if(racer.athleteId==="hippo"&&othersHere.length===1){
-        var v=othersHere[0];
-        pushEvent("power",rLabel(racer)+" 一啖吞，"+rLabel(v)+" 被撞後 4 格！",{seatId:racer.seatId});
-        moveRacer(v,-4,{},ctx,depth+1);
-        tripRacer(v,racer.seatId,ctx,depth+1);
-      }else{
-        othersHere.forEach(function(other){
-          if(other.athleteId==="bubble"&&racer.pos===to){
-            pushEvent("power",rLabel(racer)+" 撞中泡泡魚，彈後 1 格！",{seatId:other.seatId});
-            moveRacer(racer,-1,{},ctx,depth+1);
-          }else if(other.athleteId==="hypnotist"){
-            pushEvent("power",rLabel(other)+" 催眠成功！",{seatId:other.seatId});
-            tripRacer(racer,other.seatId,ctx,depth+1);
-          }
-        });
-        if(racer.athleteId==="frog"&&racer.pos===to&&racer.place===null){
-          pushEvent("power",rLabel(racer)+" 彈床彈起，向前 3 格！",{seatId:racer.seatId});
-          moveRacer(racer,3,{},ctx,depth+1);
+  function chooseRacer(seatId,athleteId){
+    if(G.phase!=="pick")throw new Error("而家唔係派選手階段");
+    var seat=seatById(seatId);
+    if(!seat)throw new Error("搵唔到座位");
+    if(seat.team.indexOf(athleteId)<0||seat.used.indexOf(athleteId)>=0)throw new Error("唔可以派呢位");
+    var first=!G.picks[seatId];
+    G.picks[seatId]=athleteId;
+    if(first)pushEvent("info",seat.name+" 揀好咗出賽選手。",{seatId:seatId});
+    if(G.seats.every(function(s){return G.picks[s.id];}))startRace();
+  }
+  function alive(r){return r&&r.place===null&&!r.eliminated;}
+  function effId(r){
+    if(!r||r.athleteId!=="parrot")return r?r.athleteId:null;
+    var others=G.racers.filter(function(o){return o.seatId!==r.seatId&&alive(o);});
+    if(!others.length)return "parrot";
+    var maxPos=Math.max.apply(null,others.map(function(o){return o.pos;}));
+    if(r.pos>maxPos)return "parrot";
+    var leaders=others.filter(function(o){return o.pos===maxPos;});
+    var order=G.turnOrder.length?G.turnOrder:G.seats.map(function(s){return s.id;});
+    leaders.sort(function(a,b){return order.indexOf(a.seatId)-order.indexOf(b.seatId);});
+    return leaders[0].athleteId;
+  }
+  function has(r,id){return alive(r)&&effId(r)===id;}
+  function findPowers(id){return G.racers.filter(function(r){return has(r,id);});}
+  function startRace(){
+    G.phase="race";
+    G.racers=G.seats.map(function(seat){
+      var aid=G.picks[seat.id]; seat.used.push(aid);
+      return{seatId:seat.id,athleteId:aid,pos:0,tripped:false,place:null,points:0,hasMovedMain:false,starsClaimed:[],eliminated:false};
+    });
+    var starterId=G.nextStarterSeatId||G.seats[0].id;
+    G.turnOrder=rotationFrom(starterId); G.turnSeatId=starterId;
+    pushEvent("reveal","揭曉！今場選手："+G.racers.map(rLabel).join("、")+"。",snapshot());
+    G.racers.forEach(function(r){
+      if(r.athleteId==="hamster")addPoints(r.seatId,4,rLabel(r)+" 開賽儲到金幣 +4 分。");
+    });
+    pushEvent("info",seatById(starterId).name+" 先行。",{seatId:starterId});
+  }
+  function raceDecided(){
+    var placed=G.racers.filter(function(r){return r.place!==null;}).length;
+    var aliveCount=G.racers.filter(alive).length;
+    return placed>=2||aliveCount===0||(placed>=1&&aliveCount===0);
+  }
+  function addPoints(seatId,pts,text){
+    var seat=seatById(seatId); seat.score+=pts;
+    var r=G.racers.filter(function(x){return x.seatId===seatId;})[0]; if(r)r.points+=pts;
+    var e=snapshot(); e.seatId=seatId; pushEvent("points",text,e);
+  }
+  function notifyPower(source,ctx,depth){
+    if(!ctx||raceDecided())return;
+    if(ctx.scooch===undefined)ctx.scooch=0;
+    findPowers("collie").forEach(function(collie){
+      if(source&&collie.seatId===source.seatId)return;
+      if(ctx.scooch>=8||raceDecided())return;
+      ctx.scooch+=1;
+      pushEvent("power",rLabel(collie)+" 乘機偷步，行 1 格！",{seatId:collie.seatId});
+      moveRacer(collie,1,{noNotify:true},ctx,(depth||0)+1);
+    });
+  }
+  function eliminateRacer(racer,cause,ctx,depth){
+    if(!alive(racer)||raceDecided())return;
+    racer.eliminated=true; racer.tripped=false;
+    var e=snapshot();e.seatId=racer.seatId;
+    pushEvent("eliminate",rLabel(racer)+" 出局！",e);
+    notifyPower(cause||racer,ctx,depth);
+  }
+  function tripRacer(racer,causeSeatId,ctx,depth){
+    if(!alive(racer)||raceDecided()||depth>12||racer.tripped)return;
+    racer.tripped=true;
+    var e=snapshot();e.seatId=racer.seatId;
+    pushEvent("trip",rLabel(racer)+" 跌倒咗！下回合跳過主動移動（企鵝除外）。",e);
+    var cause=causeSeatId?G.racers.filter(function(r){return r.seatId===causeSeatId;})[0]:racer;
+    notifyPower(cause,ctx,depth);
+  }
+  function sameSpaceTriggers(racer,ctx,depth){
+    if(!alive(racer)||racer.pos===0||raceDecided()||depth>12)return;
+    var to=racer.pos;
+    var others=G.racers.filter(function(o){return o.seatId!==racer.seatId&&alive(o)&&o.pos===to;});
+    if(!others.length)return;
+    // Current racer's same-space power first, then others clockwise (turn order).
+    if(has(racer,"hippo")&&others.length===1){
+      pushEvent("power",rLabel(racer)+" 一啖吞咗 "+rLabel(others[0])+"！",{seatId:racer.seatId});
+      eliminateRacer(others[0],racer,ctx,depth+1);
+      return;
+    }
+    if(has(racer,"hedgehog")){
+      others.slice().forEach(function(o){
+        if(alive(o)){pushEvent("power",rLabel(o)+" 俾"+rLabel(racer)+" 刺到跌倒！",{seatId:o.seatId});tripRacer(o,racer.seatId,ctx,depth+1);}
+      });
+      notifyPower(racer,ctx,depth);
+    }
+    var ordered=others.slice().sort(function(a,b){
+      var order=G.turnOrder.length?G.turnOrder:G.seats.map(function(s){return s.id;});
+      return order.indexOf(a.seatId)-order.indexOf(b.seatId);
+    });
+    for(var i=0;i<ordered.length;i++){
+      var other=ordered[i];
+      if(!alive(racer)||raceDecided())return;
+      if(!alive(other)||other.pos!==racer.pos)continue;
+      if(has(other,"hedgehog")){
+        pushEvent("power",rLabel(racer)+" 俾"+rLabel(other)+" 刺到跌倒！",{seatId:other.seatId});
+        tripRacer(racer,other.seatId,ctx,depth+1);
+        notifyPower(other,ctx,depth);
+      }
+      var drummer=has(racer,"drummer")?racer:(has(other,"drummer")?other:null);
+      if(drummer&&alive(drummer)&&alive(racer)&&alive(other)){
+        var key=[drummer.seatId,racer.seatId,other.seatId].sort().join("|")+"@"+to;
+        ctx.duels=ctx.duels||{};
+        if(!ctx.duels[key]){
+          ctx.duels[key]=true;
+          var d1=1+Math.floor(rng()*6),d2=1+Math.floor(rng()*6);
+          var challenger=drummer.seatId===racer.seatId?other:racer;
+          var winner=(d1>=d2)?drummer:challenger;
+          pushEvent("power",rLabel(drummer)+" 發起決鬥："+d1+" 對 "+d2+"，"+rLabel(winner)+" 行 2 格！",{seatId:drummer.seatId});
+          notifyPower(drummer,ctx,depth);
+          moveRacer(winner,2,{},ctx,depth+1);
+          return;
         }
       }
     }
+    // Romantic archetype: a stop making exactly a pair.
+    if(others.length===1){
+      ctx.romantic=ctx.romantic||{};
+      var rkey=racer.seatId+"@"+to;
+      if(!ctx.romantic[rkey]){
+        ctx.romantic[rkey]=true;
+        findPowers("owl").forEach(function(owl){
+          if(alive(owl)&&!raceDecided()){
+            pushEvent("power",rLabel(owl)+" 見到兩人一格，八卦行 2 格！",{seatId:owl.seatId});
+            moveRacer(owl,2,{},ctx,depth+1);
+          }
+        });
+      }
+    }
   }
-  return{passed:passed};
-}
-function rollTurn(seatId){
-  if(G.phase!=="race"||G.turnSeatId!==seatId)throw new Error("未輪到你");
-  var racer=G.racers.filter(function(r){return r.seatId===seatId;})[0];
-  var seat=seatById(seatId), ctx={moves:0};
-  function die(){return 1+Math.floor(Math.random()*6);}
-  var values=[],base,notes=[];
-  if(racer.athleteId==="stilt"){base=5;values=[5];notes.push("竹竿先生固定行 5 格");}
-  else if(racer.athleteId==="parrot"&&G.lastRoll!==null){base=G.lastRoll;values=[base];notes.push("模仿鸚鵡跟上一位行 "+base+" 格");}
-  else if(racer.athleteId==="fox"){values=[die(),die()];base=Math.max(values[0],values[1]);notes.push("雙骰狐擲出 "+values.join("、")+"，取 "+base);}
-  else if(racer.athleteId==="cat"){base=die();values=[base];while(base===1&&values.length<5){base=die();values.push(base);}if(values.length>1)notes.push("幸運貓重擲："+values.join(" → "));}
-  else{base=die();values=[base];}
-  G.lastRoll=base;
-  var delta=base;
-  var others=G.racers.filter(function(r){return r.seatId!==seatId&&r.place===null;});
-  var isLeading=others.every(function(o){return racer.pos>o.pos;});
-  var isLast=others.every(function(o){return racer.pos<o.pos;});
-  if(racer.athleteId==="turtle"&&base<=2){delta=6;notes.push("倒後鏡龜慢工出細貨，行 6 格");}
-  if(racer.athleteId==="spring-rabbit"){delta+=2;notes.push("彈簧兔 +2");}
-  if(racer.athleteId==="snail"&&isLast){delta+=4;notes.push("慢熱蝸牛後勁 +4");}
-  if(racer.athleteId==="ostrich"){if(isLeading){delta-=2;notes.push("膽小鴕鳥領先腳軟 -2");}else{delta+=2;notes.push("膽小鴕鳥唔領先 +2");}}
-  if(racer.athleteId==="sailor"&&base%2===0){delta+=2;notes.push("順風水手 +2");}
-  if(racer.athleteId==="kite"&&base%2===1){delta+=2;notes.push("逆風風箏仔 +2");}
-  if(racer.athleteId==="rocket-chicken"&&!racer.hasMovedMain){delta+=4;notes.push("起步火箭雞 +4");}
-  if(racer.athleteId==="hound"&&racer.pos>=20){delta+=2;notes.push("終點獵犬聞到獎牌味 +2");}
-  if(racer.athleteId==="astronaut"){delta+=1;notes.push("重力靴太空人 +1");}
-  delta=Math.max(1,delta);
-  var e=snapshot();e.seatId=seatId;e.dice=values;
-  pushEvent("dice",seat.name+" 擲骰："+values.join("、")+(notes.length?"（"+notes.join("；")+"）":"")+"，"+rLabel(racer)+" 行 "+delta+" 格。",e);
-  racer.hasMovedMain=true;
-  if(racer.athleteId==="hamster"&&base===6)addPoints(seatId,1,rLabel(racer)+" 儲到金幣 +1 分。");
-  var res=moveRacer(racer,delta,{},ctx,0);
-  var passed=res.passed;
-  if(!raceDecided()&&racer.place===null){
-    if(racer.athleteId==="collie"&&passed.length>0){
-      pushEvent("power",rLabel(racer)+" 追風超越，額外 +2 格！",{seatId:seatId});
-      moveRacer(racer,2,{},ctx,1);
+  function moveRacer(racer,delta,opts,ctx,depth){
+    opts=opts||{}; depth=depth||0;
+    if(delta===0||!alive(racer)||raceDecided())return{passed:[]};
+    if(ctx.moves>=60||depth>14)return{passed:[]};
+    var from=racer.pos;
+    // Exact-finish gatekeeper.
+    if(delta>0&&from+delta>FINISH&&findPowers("astronaut").some(function(a){return a.seatId!==racer.seatId;})){
+      pushEvent("power",rLabel(racer)+" 衝線過龍，嚴格裁判話唔郁得！",{seatId:racer.seatId});
+      notifyPower(findPowers("astronaut")[0],ctx,depth);
+      return{passed:[]};
     }
-    if(racer.athleteId==="penguin"){
-      var ahead=G.racers.filter(function(o){return o.seatId!==seatId&&o.place===null&&o.pos>racer.pos&&o.pos-racer.pos<=2;})
-        .sort(function(a,b){return a.pos-b.pos;})[0];
-      if(ahead){pushEvent("power",rLabel(racer)+" 磁力吸到 "+rLabel(ahead)+" 嗰格！",{seatId:seatId});moveRacer(racer,ahead.pos-racer.pos,{},ctx,1);}
+    ctx.moves+=1;
+    var to;
+    if(delta>0&&has(racer,"frog")){
+      to=from; var steps=delta;
+      while(steps>0&&to<FINISH){
+        to+=1;
+        if(to<FINISH&&G.racers.some(function(o){return o.seatId!==racer.seatId&&alive(o)&&o.pos===to;}))continue;
+        steps-=1;
+      }
+    }else{
+      to=Math.max(0,Math.min(FINISH,from+delta));
     }
-    if(racer.athleteId==="puppy"){
-      var ahead2=G.racers.filter(function(o){return o.seatId!==seatId&&o.place===null&&o.pos>racer.pos;})
-        .sort(function(a,b){return a.pos-b.pos;})[0];
-      if(ahead2&&ahead2.pos-racer.pos<=4&&ahead2.pos-1>racer.pos){
-        pushEvent("power",rLabel(racer)+" 追到 "+rLabel(ahead2)+" 後面！",{seatId:seatId});
-        moveRacer(racer,ahead2.pos-1-racer.pos,{},ctx,1);
+    // Space-blocker: nobody shares bubble's space except Start.
+    var bubble=findPowers("bubble").filter(function(b){return b.seatId!==racer.seatId&&b.pos===to;})[0];
+    if(bubble&&to>0&&to<FINISH){
+      to=Math.max(0,to-1);
+      pushEvent("power",rLabel(bubble)+" 泡泡霸位，"+rLabel(racer)+" 退到後一格。",{seatId:bubble.seatId});
+    }
+    var followers=opts.noSucker?[]:findPowers("octopus").filter(function(o){return o.seatId!==racer.seatId&&o.pos===from;});
+    racer.pos=to;
+    var e=snapshot();e.seatId=racer.seatId;
+    pushEvent("move",rLabel(racer)+" "+(to>=from?"前進":"後退")+" "+Math.abs(to-from)+" 格，去到第 "+to+" 格。",e);
+    var passed=(to>from&&!opts.warp)?G.racers.filter(function(o){return o.seatId!==racer.seatId&&alive(o)&&from<o.pos&&to>o.pos;}):[];
+    if(to>=FINISH){
+      var place=G.racers.filter(function(r){return r.place!==null;}).length+1;
+      racer.place=place; racer.tripped=false;
+      var e2=snapshot();e2.seatId=racer.seatId;
+      pushEvent("finish",rLabel(racer)+" 衝線！第 "+place+" 名！",e2);
+      followers.forEach(function(f){
+        if(alive(f)&&!raceDecided()){
+          pushEvent("power",rLabel(f)+" 黏住跟到終點！",{seatId:f.seatId});
+          moveRacer(f,FINISH-f.pos,{noSucker:true},ctx,depth+1);
+        }
+      });
+      return{passed:passed};
+    }
+    // Track space resolves first.
+    var arrowMoved=false;
+    if(trackFor(G.raceIndex)==="wild"&&alive(racer)){
+      var space=WILD[to];
+      if(space&&space.kind==="star"&&racer.starsClaimed.indexOf(to)<0){
+        racer.starsClaimed.push(to);
+        addPoints(racer.seatId,1,rLabel(racer)+" 踩中星星格，+1 分！");
+      }else if(space&&space.kind==="rock"){
+        pushEvent("power",rLabel(racer)+" 踩中石頭格！",{seatId:racer.seatId});
+        tripRacer(racer,null,ctx,depth+1);
+      }else if(space&&space.kind==="arrow"&&space.delta){
+        pushEvent("power",rLabel(racer)+" 踩中箭頭格，"+(space.delta>0?"向前":"向後")+" "+Math.abs(space.delta)+" 格！",{seatId:racer.seatId});
+        arrowMoved=true;
+        moveRacer(racer,space.delta,{},ctx,depth+1);
       }
     }
-    if(racer.athleteId==="clown"&&base===1){
-      var leader=G.racers.filter(function(o){return o.seatId!==seatId&&o.place===null;})
-        .sort(function(a,b){return b.pos-a.pos;})[0];
-      if(leader&&leader.pos>racer.pos){
-        var tmp=racer.pos;racer.pos=leader.pos;leader.pos=tmp;
-        var e2=snapshot();e2.seatId=seatId;
-        pushEvent("power",rLabel(racer)+" 交換門！同 "+rLabel(leader)+" 交換位置！",e2);
-      }else{
-        pushEvent("power",rLabel(racer)+" 變魔術，向前 3 格！",{seatId:seatId});
-        moveRacer(racer,3,{},ctx,1);
-      }
-    }
-    if(racer.athleteId==="alien"&&base===6){
-      pushEvent("power",rLabel(racer)+" 開傳送門，傳送前 6 格！",{seatId:seatId});
-      moveRacer(racer,6,{warp:true},ctx,1);
-    }
-    if(racer.athleteId==="drummer"&&base===6){
-      pushEvent("power",rLabel(racer)+" 打鼓震到所有對手後退 1 格！",{seatId:seatId});
-      G.racers.forEach(function(other){
-        if(other.seatId!==seatId&&other.place===null)moveRacer(other,-1,{},ctx,1);
+    // Passing powers: current racer first, then passed racers clockwise.
+    if(has(racer,"rhino")){
+      passed.slice().forEach(function(victim){
+        if(alive(victim)&&!raceDecided()){
+          pushEvent("power",rLabel(racer)+" 推開 "+rLabel(victim)+"，佢後退 2 格！",{seatId:racer.seatId});
+          notifyPower(racer,ctx,depth);
+          moveRacer(victim,-2,{},ctx,depth+1);
+        }
       });
     }
-  }
-  if(raceDecided())resolveRaceEnd(); else advanceTurn();
-}
-function advanceTurn(){
-  var order=G.turnOrder, cur=Math.max(0,order.indexOf(G.turnSeatId));
-  for(var step=1;step<=order.length*2;step++){
-    var cid=order[(cur+step)%order.length];
-    var racer=G.racers.filter(function(r){return r.seatId===cid;})[0];
-    if(!racer||racer.place!==null)continue;
-    if(racer.tripped){
-      racer.tripped=false;
-      var e=snapshot();e.seatId=cid;
-      pushEvent("skip",rLabel(racer)+" 跌倒起身，跳過今回合。",e);
-      continue;
+    var orderedPassed=passed.slice().sort(function(a,b){
+      var order=G.turnOrder.length?G.turnOrder:G.seats.map(function(s){return s.id;});
+      return order.indexOf(a.seatId)-order.indexOf(b.seatId);
+    });
+    orderedPassed.forEach(function(victim){
+      if(raceDecided())return;
+      if(has(victim,"banana")&&alive(racer)){
+        pushEvent("power",rLabel(racer)+" 超越滑倒蕉，踩中蕉皮！",{seatId:victim.seatId});
+        tripRacer(racer,victim.seatId,ctx,depth+1);
+      }
+      if(has(victim,"penguin")&&alive(victim)){
+        pushEvent("power",rLabel(victim)+" 被超越，肚皮滑倒！",{seatId:victim.seatId});
+        tripRacer(victim,racer.seatId,ctx,depth+1);
+      }
+    });
+    // Bubble mover pushes others behind.
+    if(has(racer,"bubble")&&racer.pos>0){
+      G.racers.filter(function(o){return o.seatId!==racer.seatId&&alive(o)&&o.pos===racer.pos;}).forEach(function(o){
+        o.pos=Math.max(0,racer.pos-1);
+        var eb=snapshot();eb.seatId=o.seatId;
+        pushEvent("power",rLabel(o)+" 俾泡泡逼退一格。",eb);
+      });
     }
-    G.turnSeatId=cid;return;
+    if(!arrowMoved&&alive(racer))sameSpaceTriggers(racer,ctx,depth+1);
+    // Sucker-followers ride along to the mover's final space.
+    followers.forEach(function(f){
+      if(alive(f)&&!raceDecided()&&racer.pos>f.pos){
+        pushEvent("power",rLabel(f)+" 黏住 "+rLabel(racer)+" 一齊去！",{seatId:f.seatId});
+        notifyPower(f,ctx,depth);
+        moveRacer(f,racer.pos-f.pos,{noSucker:true},ctx,depth+1);
+      }
+    });
+    return{passed:passed};
   }
-  var fb=G.racers.filter(function(r){return r.place===null;})[0];
-  G.turnSeatId=fb?fb.seatId:null;
-}
-function resolveRaceEnd(){
-  var placed=G.racers.filter(function(r){return r.place!==null;}).sort(function(a,b){return a.place-b.place;});
-  var first=placed[0], second=placed[1]||null;
-  if(!second&&G.racers.length===2){
-    second=G.racers.filter(function(r){return r.seatId!==first.seatId;})[0]||null;
-    if(second)second.place=2;
+  function hecklerCheck(turnRacer,startPos,ctx){
+    if(raceDecided()||Math.abs(turnRacer.pos-startPos)>1)return;
+    findPowers("hound").forEach(function(hound){
+      if(hound.seatId!==turnRacer.seatId&&alive(hound)&&!raceDecided()){
+        pushEvent("power",rLabel(hound)+" 見人原地踏步，幸災樂禍行 2 格！",{seatId:hound.seatId});
+        notifyPower(hound,ctx,0);
+        moveRacer(hound,2,{},ctx,1);
+      }
+    });
   }
-  var gold=GOLD[G.raceIndex], silver=SILVER[G.raceIndex];
-  if(first)addPoints(first.seatId,gold,rLabel(first)+" 攞金牌，+"+gold+" 分！");
-  if(second)addPoints(second.seatId,silver,rLabel(second)+" 攞銀牌，+"+silver+" 分！");
-  G.raceResults.push({raceIndex:G.raceIndex,track:trackFor(G.raceIndex),
-    firstSeatId:first?first.seatId:"",secondSeatId:second?second.seatId:null,gold:gold,silver:silver});
-  var unplaced=G.racers.filter(function(r){return r.place===null;});
-  if(unplaced.length>0){
-    var minPos=Math.min.apply(null,unplaced.map(function(r){return r.pos;}));
-    var cands=unplaced.filter(function(r){return r.pos===minPos;});
-    G.nextStarterSeatId=cands[cands.length-1].seatId;
-  }else if(second)G.nextStarterSeatId=second.seatId;
-  G.turnSeatId=null;
-  if(G.raceIndex>=3){
-    G.phase="final";
-    var best=Math.max.apply(null,G.seats.map(function(s){return s.score;}));
-    G.winnerSeatIds=G.seats.filter(function(s){return s.score===best;}).map(function(s){return s.id;});
-    var names=G.seats.filter(function(s){return G.winnerSeatIds.indexOf(s.id)>=0;}).map(function(s){return s.name;}).join("、");
-    pushEvent("info","四場跑完！總冠軍係 "+names+"，"+best+" 分！");
-  }else{
-    G.phase="raceEnd";
-    pushEvent("info","第 "+(G.raceIndex+1)+" 場完結。");
+  function startTurnPowers(racer,ctx){
+    // Last-place points.
+    findPowers("snail").forEach(function(snail){
+      var aliveR=G.racers.filter(alive);
+      var minPos=Math.min.apply(null,aliveR.map(function(r){return r.pos;}));
+      var last=aliveR.filter(function(r){return r.pos===minPos;});
+      if(snail.seatId===racer.seatId&&last.length===1&&last[0].seatId===snail.seatId){
+        addPoints(snail.seatId,1,rLabel(snail)+" 獨自包尾，可愛攞 1 分。");
+        notifyPower(snail,ctx,0);
+      }
+    });
+    if(raceDecided())return;
+    // Cheer last place.
+    if(has(racer,"cheer")){
+      var aliveR2=G.racers.filter(alive);
+      var min2=Math.min.apply(null,aliveR2.map(function(r){return r.pos;}));
+      var lastR=aliveR2.filter(function(r){return r.pos===min2;});
+      var helpsLeader=lastR.some(function(r){return r.pos+2>=FINISH;});
+      if(!helpsLeader){
+        pushEvent("power",rLabel(racer)+" 打氣，包尾選手行 2 格！",{seatId:racer.seatId});
+        notifyPower(racer,ctx,0);
+        lastR.forEach(function(r){if(alive(r))moveRacer(r,2,{},ctx,1);});
+        if(alive(racer)&&!raceDecided())moveRacer(racer,1,{},ctx,1);
+      }
+    }
+    if(raceDecided()||!alive(racer))return;
+    // Warp to a pair space.
+    if(has(racer,"alien")){
+      var counts={};
+      G.racers.filter(alive).forEach(function(r){if(r.seatId!==racer.seatId)counts[r.pos]=(counts[r.pos]||0)+1;});
+      var pairSpaces=Object.keys(counts).map(Number).filter(function(p){return counts[p]===2&&p>racer.pos;}).sort(function(a,b){return b-a;});
+      if(pairSpaces.length){
+        racer.pos=pairSpaces[0];
+        var e=snapshot();e.seatId=racer.seatId;
+        pushEvent("power",rLabel(racer)+" 傳送去第 "+racer.pos+" 格湊熱鬧！",e);
+        notifyPower(racer,ctx,0);
+        sameSpaceTriggers(racer,ctx,1);
+      }
+    }
+    if(raceDecided()||!alive(racer))return;
+    // Warp leader to hypnotist.
+    if(has(racer,"hypnotist")){
+      var leader=G.racers.filter(function(o){return o.seatId!==racer.seatId&&alive(o)&&o.pos>racer.pos;})
+        .sort(function(a,b){return b.pos-a.pos;})[0];
+      if(leader){
+        leader.pos=racer.pos;
+        var e2=snapshot();e2.seatId=leader.seatId;
+        pushEvent("power",rLabel(racer)+" 催眠 "+rLabel(leader)+" 傳送到自己格！",e2);
+        notifyPower(racer,ctx,0);
+        sameSpaceTriggers(leader,ctx,1);
+      }
+    }
   }
-}
-function nextRace(){
-  if(G.phase!=="raceEnd")throw new Error("唔可以去下一場");
-  G.raceIndex+=1; startPickPhase();
-}
-function botDraftChoice(){
-  var best=G.draftPool[0],bestScore=-Infinity;
-  G.draftPool.forEach(function(id){
-    var score=(BY_ID[id]?BY_ID[id].rating:3)+Math.random()*1.6;
-    if(score>bestScore){bestScore=score;best=id;}
-  });
-  return best;
-}
-function botPickChoice(seat){
-  var remaining=seat.team.filter(function(id){return seat.used.indexOf(id)<0;})
-    .sort(function(a,b){return BY_ID[a].rating-BY_ID[b].rating;});
-  if(!remaining.length)return seat.team[0];
-  var target=Math.round((G.raceIndex/3)*(remaining.length-1));
-  var jitter=Math.random()<0.25?(Math.random()<0.5?-1:1):0;
-  var idx=Math.max(0,Math.min(remaining.length-1,target+jitter));
-  return remaining[idx];
-}
+  function rollTurn(seatId){
+    if(G.phase!=="race"||G.turnSeatId!==seatId)throw new Error("未輪到你");
+    var racer=G.racers.filter(function(r){return r.seatId===seatId;})[0];
+    var seat=seatById(seatId), ctx={moves:0};
+    var startPos=racer.pos;
+    function die(){return 1+Math.floor(rng()*6);}
+    startTurnPowers(racer,ctx);
+    if(raceDecided()){resolveRaceEnd();return;}
+    if(!alive(racer)){advanceTurn();return;}
+    var others=G.racers.filter(function(r){return r.seatId!==seatId&&alive(r);});
+    var aloneLead=others.length>0&&others.every(function(o){return racer.pos>o.pos;});
+    if(has(racer,"spring-rabbit")&&aloneLead&&racer.pos>0){
+      pushEvent("power",rLabel(racer)+" 獨自領先太驕傲，跳過主動移動。",{seatId:seatId});
+      notifyPower(racer,ctx,0);
+      hecklerCheck(racer,startPos,ctx);
+      if(raceDecided())resolveRaceEnd();else advanceTurn();
+      return;
+    }
+    // Swap instead of rolling when far behind leader.
+    if(has(racer,"clown")){
+      var leader2=others.slice().sort(function(a,b){return b.pos-a.pos;})[0];
+      if(leader2&&leader2.pos-racer.pos>=5&&racer.pos<22){
+        var tmp=racer.pos;racer.pos=leader2.pos;leader2.pos=tmp;
+        var es=snapshot();es.seatId=seatId;
+        pushEvent("power",rLabel(racer)+" 交換門！同 "+rLabel(leader2)+" 交換位置！",es);
+        notifyPower(racer,ctx,0);
+        sameSpaceTriggers(racer,ctx,1);
+        hecklerCheck(racer,startPos,ctx);
+        if(raceDecided())resolveRaceEnd();else advanceTurn();
+        return;
+      }
+    }
+    var values=[],base,notes=[],rolled=true;
+    if(has(racer,"stilt")){base=5;values=[5];rolled=false;notes.push("竹竿先生固定行 5 格");}
+    else{
+      base=die();values=[base];
+      if(has(racer,"fox")){
+        var tries=0;
+        while(base<5&&tries<2){base=die();values.push(base);tries+=1;}
+        if(values.length>1)notes.push("雙骰狐重擲："+values.join(" → "));
+      }else if(findPowers("cat").length&&base<=2){
+        base=die();values.push(base);
+        notes.push("幸運貓骰子經紀重擲："+values.join(" → "));
+        findPowers("cat").forEach(function(cat){
+          if(cat.seatId!==seatId&&alive(cat)){
+            pushEvent("power",rLabel(cat)+" 做成生意，行 1 格！",{seatId:cat.seatId});
+            moveRacer(cat,1,{},ctx,1);
+          }
+        });
+      }
+    }
+    G.lastRoll=base;
+    // Roll-6 follower reacts before main move.
+    if(rolled&&base===6){
+      findPowers("puppy").forEach(function(puppy){
+        if(puppy.seatId!==seatId&&alive(puppy)&&!raceDecided()){
+          pushEvent("power",rLabel(puppy)+" 見到 6 點，追行 2 格！",{seatId:puppy.seatId});
+          notifyPower(puppy,ctx,0);
+          moveRacer(puppy,2,{},ctx,1);
+        }
+      });
+    }
+    if(raceDecided()){resolveRaceEnd();return;}
+    // Points hoarder: six sends home.
+    if(has(racer,"hamster")&&rolled&&base===6){
+      racer.pos=0; racer.tripped=false;
+      var eh=snapshot();eh.seatId=seatId;eh.dice=values;
+      pushEvent("dice",seat.name+" 擲出 6，"+rLabel(racer)+" 傳送返起點兼扣 1 分。",eh);
+      addPoints(seatId,-1,rLabel(racer)+" 跌咗金幣 -1 分。");
+      notifyPower(racer,ctx,0);
+      hecklerCheck(racer,startPos,ctx);
+      if(raceDecided())resolveRaceEnd();else advanceTurn();
+      return;
+    }
+    var delta=base;
+    if(has(racer,"turtle")&&rolled&&base<=2){delta=4;notes.push("倒後鏡龜改行 4 格");}
+    if(has(racer,"spring-rabbit")){delta+=2;notes.push("彈簧兔 +2");}
+    if(has(racer,"ostrich")){if(racer.pos<15){delta+=3;notes.push("膽小鴕鳥前段 +3");}else{delta-=1;notes.push("膽小鴕鳥後段 -1");}}
+    var coachHere=findPowers("sailor").some(function(s){return s.pos===racer.pos;});
+    if(coachHere){delta+=1;notes.push("教練水手同格 +1");}
+    if(findPowers("kite").some(function(k){return k.seatId!==seatId;})){delta-=1;notes.push("逆風風箏仔令主動 -1");}
+    var penguinDouble=false;
+    if(has(racer,"penguin")&&racer.tripped){delta=base*2;penguinDouble=true;notes.push("企鵝跌倒雙倍");}
+    var rocketDouble=false;
+    if(has(racer,"rocket-chicken")&&rolled&&(base>=4||racer.pos+delta*2>=FINISH)){delta=delta*2;rocketDouble=true;notes.push("火箭雞雙倍");}
+    delta=Math.max(0,delta);
+    var e=snapshot();e.seatId=seatId;e.dice=values;
+    pushEvent("dice",seat.name+" 擲骰："+values.join("、")+(notes.length?"（"+notes.join("；")+"）":"")+"，"+rLabel(racer)+" 行 "+delta+" 格。",e);
+    racer.hasMovedMain=true;
+    if(penguinDouble)racer.tripped=false;
+    if(delta>0)moveRacer(racer,delta,{main:true},ctx,0);
+    if(rocketDouble&&alive(racer)&&!raceDecided()){
+      pushEvent("power",rLabel(racer)+" 火箭用完，跌倒！",{seatId:seatId});
+      tripRacer(racer,seatId,ctx,1);
+    }
+    hecklerCheck(racer,startPos,ctx);
+    if(raceDecided())resolveRaceEnd(); else advanceTurn();
+  }
+  function advanceTurn(){
+    var order=G.turnOrder, cur=Math.max(0,order.indexOf(G.turnSeatId));
+    for(var step=1;step<=order.length*2;step++){
+      var cid=order[(cur+step)%order.length];
+      var racer=G.racers.filter(function(r){return r.seatId===cid;})[0];
+      if(!racer||!alive(racer))continue;
+      if(racer.tripped&&!has(racer,"penguin")){
+        racer.tripped=false;
+        var e=snapshot();e.seatId=cid;
+        pushEvent("skip",rLabel(racer)+" 跌倒起身，跳過今回合。",e);
+        var ctx={moves:0};
+        hecklerCheck(racer,racer.pos,ctx);
+        if(raceDecided()){resolveRaceEnd();return;}
+        continue;
+      }
+      G.turnSeatId=cid;return;
+    }
+    var fb=G.racers.filter(alive)[0];
+    if(fb)G.turnSeatId=fb.seatId;
+    else if(raceDecided())resolveRaceEnd();
+  }
+  function resolveRaceEnd(){
+    if(G.phase==="raceEnd"||G.phase==="final")return;
+    var placed=G.racers.filter(function(r){return r.place!==null;}).sort(function(a,b){return a.place-b.place;});
+    var first=placed[0]||null, second=placed[1]||null;
+    if(!second&&G.racers.length===2&&first){
+      var other=G.racers.filter(function(r){return r.seatId!==first.seatId&&alive(r);})[0];
+      if(other){other.place=2;second=other;}
+    }
+    var gold=GOLD[G.raceIndex], silver=SILVER[G.raceIndex];
+    if(first)addPoints(first.seatId,gold,rLabel(first)+" 攞金牌，+"+gold+" 分！");
+    if(second)addPoints(second.seatId,silver,rLabel(second)+" 攞銀牌，+"+silver+" 分！");
+    else if(first)pushEvent("info","今場冇第二名，銀牌冇人攞。");
+    G.raceResults.push({raceIndex:G.raceIndex,track:trackFor(G.raceIndex),
+      firstSeatId:first?first.seatId:"",secondSeatId:second?second.seatId:null,gold:gold,silver:silver});
+    var unplaced=G.racers.filter(function(r){return r.place===null;});
+    if(unplaced.length>0){
+      var minPos=Math.min.apply(null,unplaced.map(function(r){return r.pos;}));
+      var cands=unplaced.filter(function(r){return r.pos===minPos;});
+      G.nextStarterSeatId=cands[cands.length-1].seatId;
+    }else if(second)G.nextStarterSeatId=second.seatId;
+    G.turnSeatId=null;
+    if(G.raceIndex>=3){
+      G.phase="final";
+      var best=Math.max.apply(null,G.seats.map(function(s){return s.score;}));
+      G.winnerSeatIds=G.seats.filter(function(s){return s.score===best;}).map(function(s){return s.id;});
+      var names=G.seats.filter(function(s){return G.winnerSeatIds.indexOf(s.id)>=0;}).map(function(s){return s.name;}).join("、");
+      pushEvent("info","四場跑完！總冠軍係 "+names+"，"+best+" 分！");
+    }else{
+      G.phase="raceEnd";
+      pushEvent("info","第 "+(G.raceIndex+1)+" 場完結。");
+    }
+  }
+  function nextRace(){
+    if(G.phase!=="raceEnd")throw new Error("唔可以去下一場");
+    G.raceIndex+=1; startPickPhase();
+  }
+  function botDraftChoice(){
+    var best=G.draftPool[0],bestScore=-Infinity;
+    G.draftPool.forEach(function(id){
+      var score=(BY_ID[id]?BY_ID[id].rating:3)+rng()*1.6;
+      if(score>bestScore){bestScore=score;best=id;}
+    });
+    return best;
+  }
+  function botPickChoice(seat){
+    var remaining=seat.team.filter(function(id){return seat.used.indexOf(id)<0;})
+      .sort(function(a,b){return BY_ID[a].rating-BY_ID[b].rating;});
+    if(!remaining.length)return seat.team[0];
+    var target=Math.round((G.raceIndex/3)*(remaining.length-1));
+    var jitter=rng()<0.25?(rng()<0.5?-1:1):0;
+    var idx=Math.max(0,Math.min(remaining.length-1,target+jitter));
+    return remaining[idx];
+  }
 
-/* ================= 選手圖像（程序繪製 SVG） ================= */
-var INK="#1D1A2E";
+var INK="#1d1a2e";
 function avatarSVG(a,size,tripped){
   var body,feature="",face="";
   var common='fill="'+a.color+'" stroke="'+INK+'" stroke-width="3.5"';
@@ -1028,7 +1237,8 @@ function rulesHTML(){
   +'<li><strong>選秀：</strong>2–6 人，蛇形選秀兩輪，每人揀 4 位怪選手組成隊伍，每位選手都有一個怪能力。</li>'
   +'<li><strong>四場競速：</strong>所有選手喺同一張蛇形地圖上面跑，一般、狂野賽道交替。每場秘密派一位未跑過嘅選手出賽，齊人揭曉；輪流擲骰前進，能力會自動連鎖結算——跌倒、超越、交換位置乜都有。</li>'
   +'<li><strong>跌倒：</strong>跌倒嘅選手下回合跳過主動移動，起身再跑。</li>'
-  +'<li><strong>狂野賽道：</strong>★ 星星格 +1 分（星星貓頭鷹 +2）、✕ 石頭格跌倒、➜ 箭頭格照箭頭移動。</li>'
+  +'<li><strong>狂野賽道：</strong>★ 星星格 +1 分、✕ 石頭格跌倒、➜ 箭頭格照箭頭移動。</li>'
+  +'<li><strong>能力時機：</strong>賽道格先結算，跟住當前玩家，再到其他玩家順時針；超越、同格停留、跌倒同傳送都分得好清楚，能力會連鎖觸發。可選能力會自動揀有利做法。</li>'
   +'<li><strong>計分：</strong>頭兩名衝線攞金、銀牌，越後嘅比賽分數越高；兩人比賽就第一名金牌、另一位銀牌。四場加埋最高分就係總冠軍。</li>'
   +'</ul>'
   +'<table class="score-table"><tr><th>場次</th><th>第 1 場</th><th>第 2 場</th><th>第 3 場</th><th>第 4 場</th></tr>'
